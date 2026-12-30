@@ -1,0 +1,3927 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gestionale Sancat Volley</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#004488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sancat Volley">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4353ff;
+      --primary-dark: #2b39d6;
+      --primary-light: #eef1ff;
+      --sancat-blue: #004488;
+      --sancat-yellow: #ffcc00;
+      --bg: #f8faff;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --text-sub: #9ca3af;
+      --border: #e9edf5;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 4px 16px rgba(17, 24, 39, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 95px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP BAR */
+    .top-header {
+      background: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #004488 0%, #4353ff 100%);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 800; font-size: 16px;
+    }
+    .brand-name { font-size: 1.15rem; font-weight: 800; color: #111827; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      background: #f0f3ff; color: var(--primary);
+      font-size: 0.72rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 20px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .status-dot { width: 7px; height: 7px; background: var(--primary); border-radius: 50%; }
+    .user-avatar {
+      width: 32px; height: 32px; background: #f1f3f9;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.8rem; color: #4b5563;
+    }
+
+    /* MAIN CONTAINER */
+    .content-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* SECTION TITLE HEADER */
+    .page-title-box { margin-bottom: 18px; }
+    .page-category-tag {
+      font-size: 0.72rem; font-weight: 800; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; display: block;
+    }
+    .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .page-heading { font-size: 1.75rem; font-weight: 800; color: #111827; line-height: 1.2; }
+
+    .btn-refresh {
+      background: var(--primary); color: white; border: none;
+      padding: 9px 16px; border-radius: 12px;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 4px 12px rgba(67, 83, 255, 0.28);
+    }
+    .btn-refresh:active { transform: scale(0.96); }
+
+    .page-desc { font-size: 0.88rem; color: var(--text-muted); margin-top: 6px; }
+    .read-timestamp { font-size: 0.72rem; color: var(--text-sub); margin-top: 4px; }
+
+    /* INFO BANNER */
+    .info-box {
+      background: #f6f8fe; border: 1px solid #e2e8f8;
+      border-radius: var(--radius-md); padding: 12px 14px;
+      margin-bottom: 20px; display: flex; gap: 10px; align-items: flex-start;
+      font-size: 0.8rem; color: #4b5563; line-height: 1.4;
+    }
+    .info-box-icon { color: var(--primary); font-size: 1.1rem; line-height: 1; }
+
+    /* KPI GRID 2x2 */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 12px; margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--card-bg); border-radius: var(--radius-lg);
+      padding: 18px 16px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column;
+    }
+    .kpi-card.highlight {
+      background: linear-gradient(145deg, #4353ff 0%, #2b39d6 100%);
+      color: white; border: none;
+      box-shadow: 0 8px 24px rgba(67, 83, 255, 0.25);
+    }
+    .kpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .kpi-title { font-size: 0.8rem; font-weight: 700; color: #4b5563; }
+    .kpi-card.highlight .kpi-title { color: rgba(255, 255, 255, 0.9); }
+    .kpi-icon-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #f0f3ff; display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; color: var(--primary);
+    }
+    .kpi-card.highlight .kpi-icon-badge { background: rgba(255, 255, 255, 0.2); color: white; }
+    .kpi-val { font-size: 2.2rem; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); font-weight: 500; }
+    .kpi-card.highlight .kpi-sub { color: rgba(255, 255, 255, 0.8); }
+    .kpi-footnote { font-size: 0.74rem; color: var(--text-sub); margin-top: -12px; margin-bottom: 24px; }
+
+    /* SECTION CARD */
+    .section-card {
+      background: var(--card-bg); border-radius: var(--radius-lg);
+      padding: 18px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-card); margin-bottom: 18px;
+    }
+    .section-card-title {
+      font-size: 1rem; font-weight: 800; color: #111827;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* ALERT ITEMS */
+    .alert-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; background: #fbfcfe; border: 1px solid var(--border);
+      border-radius: var(--radius-md); margin-bottom: 8px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .alert-item:active { background: #f1f4fb; }
+    .alert-left { display: flex; align-items: center; gap: 12px; }
+    .alert-indicator { width: 10px; height: 10px; border-radius: 50%; }
+    .alert-indicator.danger { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg); }
+    .alert-indicator.warning { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-bg); }
+    .alert-name { font-size: 0.92rem; font-weight: 700; color: #111827; }
+    .alert-course { font-size: 0.76rem; color: var(--text-muted); }
+    .alert-badge { font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+    .alert-badge.danger { background: var(--danger-bg); color: var(--danger); }
+    .alert-badge.warning { background: var(--warning-bg); color: var(--warning); }
+
+    /* SEARCH & FILTER CONTROLS (RESPONSIVE MULTI-ROW & BOX) */
+    .search-input-box { position: relative; margin-bottom: 12px; }
+    .search-input {
+      width: 100%; padding: 12px 14px 12px 38px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      font-size: 0.92rem; background: white; outline: none; font-family: inherit;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: #9ca3af; }
+
+    /* FILTRO CORSO IN BOX SELETTORE */
+    .filter-box-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-box-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-select {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* FILTRI STATO A BOTTONI MULTI-RIGA WRAP */
+    .filter-buttons-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn-filter-chip {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex: 1 1 auto;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-filter-chip:active { transform: scale(0.97); }
+
+    .btn-filter-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(67, 83, 255, 0.25);
+    }
+
+    /* ATHLETE ROW CARD */
+    .athlete-row-card {
+      background: white; border-radius: var(--radius-md);
+      padding: 14px 16px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-card); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: transform 0.1s, border-color 0.15s;
+    }
+    .athlete-row-card:active { transform: scale(0.98); border-color: var(--primary); }
+    .ath-name { font-size: 0.98rem; font-weight: 700; color: #111827; }
+    .ath-course { font-size: 0.78rem; font-weight: 600; color: var(--primary); margin-top: 2px; }
+    .ath-meta-preview { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+    .ath-status-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .status-tag {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 14px; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .status-tag.regolare { background: var(--success-bg); color: var(--success); }
+    .status-tag.in-scadenza { background: var(--warning-bg); color: var(--warning); }
+    .status-tag.scaduto { background: var(--danger-bg); color: var(--danger); }
+    .status-tag.mancante { background: #f3f4f6; color: #6b7280; }
+    .status-tag.archiviato { background: #f3f4f6; color: #9ca3af; }
+    .chevron-right { color: #cbd5e1; font-size: 1.1rem; font-weight: bold; }
+
+    /* =========================================================================
+       FINESTRELLA MODAL POPUP (EXACT FLOWY SCREENSHOT DESIGN)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex !important;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 24px 22px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+      animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .modal-top-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #4f46e5;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .modal-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .modal-main-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .modal-btn-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-btn-close:active { background: #f1f5f9; }
+
+    .modal-badges-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .modal-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .modal-pill.status-regolare { background: #dcfce7; color: #15803d; }
+    .modal-pill.status-in-scadenza { background: #fef3c7; color: #b45309; }
+    .modal-pill.status-scaduto { background: #fee2e2; color: #b91c1c; }
+    .modal-pill.status-mancante { background: #f1f5f9; color: #475569; }
+    .modal-pill.status-archiviato { background: #f1f5f9; color: #94a3b8; }
+    .modal-pill.badge-corso { background: #e0f2fe; color: #0369a1; }
+
+    .modal-keyvalue-table {
+      margin-bottom: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .modal-kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.88rem;
+    }
+
+    .modal-kv-label {
+      color: #64748b;
+      font-weight: 400;
+      font-size: 0.86rem;
+    }
+
+    .modal-kv-value {
+      color: #0f172a;
+      font-weight: 500;
+      text-align: right;
+      font-size: 0.88rem;
+      max-width: 60%;
+    }
+
+    .modal-disclaimer-text {
+      font-size: 0.78rem;
+      color: #64748b;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .btn-modal-action-primary {
+      width: 100%;
+      padding: 13px 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-modal-action-primary:active {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-modal-upload-action {
+      width: 100%;
+      padding: 13px 18px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(67, 83, 255, 0.25);
+    }
+    .btn-modal-upload-action:active {
+      opacity: 0.9;
+    }
+
+    .modal-info-footer {
+      background: #f5f3ff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      color: #5b21b6;
+      line-height: 1.4;
+    }
+
+    /* UPLOAD VIEW FORM */
+    .form-box {
+      background: white; border-radius: var(--radius-lg);
+      padding: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-card);
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      font-size: 0.82rem; font-weight: 700; color: #374151;
+      margin-bottom: 6px; display: flex; justify-content: space-between;
+    }
+    .form-input, .form-select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-md); font-size: 0.92rem; font-family: inherit;
+      background: white; outline: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--primary); }
+
+    .camera-dropzone {
+      border: 2px dashed #c7d2fe; background: #f8faff;
+      border-radius: var(--radius-md); padding: 24px 16px;
+      text-align: center; cursor: pointer; position: relative;
+    }
+    .camera-dropzone input[type="file"] {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer;
+    }
+    .camera-icon-big { font-size: 38px; display: block; margin-bottom: 6px; }
+    .camera-drop-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); }
+    .camera-drop-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .file-selected-card {
+      display: none; padding: 12px 14px; background: #f0fdf4;
+      border: 1.5px solid #bbf7d0; border-radius: var(--radius-md);
+      margin-top: 8px; align-items: center; justify-content: space-between;
+      font-size: 0.85rem; font-weight: 700; color: #166534;
+    }
+    .file-selected-card.active { display: flex; }
+
+    .btn-submit-upload {
+      background: var(--primary); color: white; border: none;
+      padding: 15px; border-radius: var(--radius-md);
+      font-size: 1rem; font-weight: 800; font-family: inherit;
+      width: 100%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 10px; box-shadow: 0 4px 14px rgba(67, 83, 255, 0.35); margin-top: 8px;
+    }
+    .btn-submit-upload:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* MATCH CARDS & CALENDAR MOBILE-FIRST STICKY */
+    .calendar-sticky-header {
+      position: sticky;
+      top: 56px;
+      background: #f8faff;
+      z-index: 50;
+      padding: 4px 0 8px 0;
+      margin-top: -8px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .calendar-header-compact {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .calendar-title-compact {
+      display: flex;
+      flex-direction: column;
+    }
+    .calendar-mini-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .calendar-main-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .calendar-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-today-shortcut {
+      background: linear-gradient(135deg, #4353ff 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(67, 83, 255, 0.28);
+      white-space: nowrap;
+      transition: transform 0.1s;
+    }
+    .btn-today-shortcut:active { transform: scale(0.95); }
+
+    .btn-refresh-compact {
+      padding: 6px 11px !important;
+      font-size: 0.74rem !important;
+      border-radius: 14px !important;
+      box-shadow: 0 2px 8px rgba(67, 83, 255, 0.2) !important;
+    }
+
+    /* FILTRI SQUADRE SCROLL ORIZZONTALE SLIM */
+    .calendar-chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0 2px 0;
+      margin-top: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .calendar-chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .calendar-chips-scroll .btn-filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 16px;
+      white-space: nowrap;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      cursor: pointer;
+    }
+    .calendar-chips-scroll .btn-filter-chip.active {
+      background: #4353ff;
+      color: #ffffff;
+      border-color: #4353ff;
+      box-shadow: 0 2px 6px rgba(67, 83, 255, 0.25);
+    }
+    .calendar-chips-scroll .btn-filter-chip.chip-seried { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .calendar-chips-scroll .btn-filter-chip.chip-uisp { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+    .calendar-chips-scroll .btn-filter-chip.chip-u17 { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
+    .calendar-chips-scroll .btn-filter-chip.chip-u16-uisp { background: #ecfccb; color: #4d7c0f; border-color: #bef264; }
+    .calendar-chips-scroll .btn-filter-chip.chip-u15 { background: #e0e7ff; color: #4338ca; border-color: #a5b4fc; }
+    .calendar-chips-scroll .btn-filter-chip.chip-u14 { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+    .calendar-chips-scroll .btn-filter-chip.chip-u13 { background: #fef08a; color: #854d0e; border-color: #fde047; }
+    .calendar-chips-scroll .btn-filter-chip.chip-u12 { background: #ccfbf1; color: #0f766e; border-color: #5eead4; }
+    .calendar-chips-scroll .btn-filter-chip.chip-s3-red { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .calendar-chips-scroll .btn-filter-chip.chip-s3-green { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .calendar-chips-scroll .btn-filter-chip.chip-s3-white { background: #ffffff; color: #334155; border-color: #94a3b8; }
+    .calendar-chips-scroll .btn-filter-chip.active[class*="chip-"] {
+      box-shadow: 0 0 0 2px #0f172a;
+      border-color: #0f172a;
+    }
+
+    /* TIMELINE SCROLL */
+    .calendar-timeline-scroll {
+      max-height: calc(100vh - 195px);
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      padding: 8px 1px 40px 1px;
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .calendar-timeline-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .calendar-timeline-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+
+    .btn-load-more-past {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      color: #334155;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-load-more-past:active {
+      background: #f1f5f9;
+    }
+    .season-edge-badge {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 700;
+      padding: 4px 0;
+    }
+
+    .timeline-today-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 10px 0;
+      text-align: center;
+    }
+    .timeline-today-divider::before,
+    .timeline-today-divider::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, #e2e8f0 0%, #4353ff 50%, #e2e8f0 100%);
+      border-radius: 2px;
+    }
+    .timeline-today-badge {
+      background: #eef1ff;
+      border: 1px solid #818cf8;
+      color: #312e81;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(67, 83, 255, 0.12);
+      letter-spacing: 0.3px;
+    }
+
+    /* CARD PARTITA COMPATTA E NITIDA */
+    .match-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.03);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .match-card:active { transform: scale(0.98); }
+    .match-card.this-week {
+      border: 1.5px solid #6366f1;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(99, 102, 241, 0.1);
+    }
+    .match-card.this-week::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3.5px; background: #6366f1;
+    }
+    .match-card.is-past {
+      background: #fafbfc;
+      border-color: #e2e8f0;
+    }
+
+    .match-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.7rem;
+    }
+    .match-cat-badge {
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.68rem;
+    }
+    .match-cat-badge.cat-seried { background: #dbeafe; color: #1d4ed8; }
+    .match-cat-badge.cat-uisp { background: #ffedd5; color: #c2410c; }
+    .match-cat-badge.cat-u17 { background: #fce7f3; color: #be185d; }
+    .match-cat-badge.cat-u16-uisp { background: #ecfccb; color: #4d7c0f; }
+    .match-cat-badge.cat-u15 { background: #e0e7ff; color: #4338ca; }
+    .match-cat-badge.cat-u14 { background: #f3e8ff; color: #7e22ce; }
+    .match-cat-badge.cat-u13 { background: #fef08a; color: #854d0e; }
+    .match-cat-badge.cat-u12 { background: #ccfbf1; color: #0f766e; }
+    .match-cat-badge.cat-s3-red { background: #fee2e2; color: #b91c1c; }
+    .match-cat-badge.cat-s3-green { background: #dcfce7; color: #15803d; }
+    .match-cat-badge.cat-s3-white { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+    .match-cat-badge.cat-s3 { background: #f1f5f9; color: #475569; }
+    .match-day-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .match-datetime {
+      font-weight: 600;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+    }
+    .match-teams-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .match-team {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.2;
+      flex: 1;
+    }
+    .match-team.sancat-bold {
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .match-vs-divider {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #94a3b8;
+      padding: 0 2px;
+    }
+    .match-score-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #15803d;
+      white-space: nowrap;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .match-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: #64748b;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 5px;
+      margin-top: 3px;
+    }
+    .match-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.7rem;
+      gap: 6px;
+    }
+    .match-header-tags {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .match-datetime {
+      font-weight: 700;
+      color: #475569;
+      font-size: 0.70rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .match-thisweek-badge {
+      font-size: 0.78rem;
+      padding: 1px 3px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      background: transparent;
+      border: none;
+    }
+    .match-gym-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 8px;
+      font-size: 0.72rem;
+    }
+    .match-detail-btn {
+      color: #4353ff;
+      font-weight: 700;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* CARD ALLENAMENTI */
+    .training-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+    }
+    .training-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .training-team-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      line-height: 1.25;
+    }
+    .training-annata-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #4353ff;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      padding: 2px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .training-coach-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .training-coach-label {
+      font-weight: 700;
+      color: #64748b;
+    }
+    .training-coach-name {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .training-sessions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .training-session-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .session-header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .session-day-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      min-width: 58px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .session-time-text {
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #0f172a;
+    }
+    .session-gym-text {
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: #475569;
+      padding-left: 2px;
+    }
+    .training-notes-row {
+      margin-top: 6px;
+      font-size: 0.73rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* SEZIONE PRESENZE */
+    .presenze-segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+    .presenze-seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .presenze-seg-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .presenze-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .presenze-control-input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      box-sizing: border-box;
+    }
+    .presenze-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .btn-all-present {
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .presenze-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .presenze-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .presenze-athlete-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .presenze-status-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .presenze-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .presenze-pill {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 9px;
+      padding: 7px 2px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease;
+    }
+    .presenze-pill:active { transform: scale(0.94); }
+    .presenze-pill.sel-P  { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .presenze-pill.sel-A  { background: #e11d48; border-color: #e11d48; color: #fff; }
+    .presenze-pill.sel-R  { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .presenze-pill.sel-PX { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .presenze-pill.sel-AI { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .presenze-pill.sel-NC { background: #475569; border-color: #475569; color: #fff; }
+    .presenze-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 0.78rem;
+    }
+    .presenze-summary-table th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .presenze-summary-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 700;
+    }
+    .presenze-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .presenze-table-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .presenze-matrix-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.74rem;
+    }
+    .presenze-matrix-table thead {
+      position: relative;
+      z-index: 5;
+      will-change: transform;
+    }
+    .presenze-matrix-table th,
+    .presenze-matrix-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+      text-align: center;
+      font-weight: 700;
+    }
+    .presenze-matrix-table th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+    }
+    .presenze-sticky-col {
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      z-index: 2;
+      text-align: left !important;
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.05);
+    }
+    .presenze-matrix-table th.presenze-sticky-col {
+      background: #f8fafc;
+      z-index: 6;
+    }
+    .presenze-matrix-table tr.totals-row td {
+      background: #f0f4ff;
+      font-weight: 800;
+      border-bottom: 1px solid #dbeafe;
+    }
+    .presenze-matrix-table tr.totals-row td.presenze-sticky-col {
+      background: #f0f4ff;
+    }
+    .p-badge {
+      display: inline-block;
+      min-width: 20px;
+      padding: 2px 4px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .p-badge-P  { background: #dcfce7; color: #15803d; }
+    .p-badge-A  { background: #ffe4e6; color: #be123c; }
+    .p-badge-R  { background: #fef3c7; color: #b45309; }
+    .p-badge-PX { background: #dbeafe; color: #1d4ed8; }
+    .p-badge-NC { background: #f1f5f9; color: #475569; }
+
+    /* BOTTOM DOCK NAVIGATION */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 64px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+      box-sizing: border-box;
+    }
+    .dock-tab {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+      color: #9ca3af;
+      font-size: clamp(0.53rem, 2.25vw, 0.68rem);
+      line-height: 1.1;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 1px;
+      border-radius: 12px;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .dock-tab-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .dock-tab span:not(.dock-tab-icon) {
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .dock-tab.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .toast {
+      position: fixed; top: 20px; left: 20px; right: 20px;
+      max-width: 420px; margin: 0 auto; background: #1e293b;
+      color: white; padding: 12px 18px; border-radius: 14px;
+      font-size: 0.88rem; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      display: none; align-items: center; gap: 10px; z-index: 4000;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleUp { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .empty-placeholder { text-align: center; padding: 40px 16px; color: var(--text-muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <!-- PWA GOOGLE SIGN-IN OVERLAY (solo fuori da Apps Script) -->
+  <div id="pwaAuthOverlay" style="display:none; position:fixed; inset:0; z-index:99999; background:linear-gradient(160deg,#004488 0%,#1d2b64 100%); align-items:center; justify-content:center; padding:24px;">
+    <div style="background:#fff; border-radius:22px; padding:28px 24px; max-width:360px; width:100%; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.28);">
+      <img src="icon-192.png" alt="Sancat Volley" style="width:72px; height:72px; border-radius:18px; margin-bottom:14px; box-shadow:0 6px 16px rgba(0,68,136,0.25);">
+      <h2 style="font-size:1.25rem; font-weight:800; color:#111827; margin-bottom:6px;">Sancat Volley</h2>
+      <p id="pwaAuthSubtitle" style="font-size:0.86rem; color:#6b7280; margin-bottom:20px; line-height:1.45;">Accedi con la tua email Google autorizzata dallo staff.</p>
+      <div id="googleSignInBtn" style="display:flex; justify-content:center; min-height:44px;"></div>
+      <div id="pwaAuthError" style="display:none; margin-top:14px; padding:10px 12px; border-radius:10px; background:#fee2e2; color:#b91c1c; font-size:0.8rem; font-weight:600;"></div>
+      <button id="pwaSwitchAccountBtn" onclick="pwaLogout()" style="display:none; margin-top:12px; width:100%; padding:10px; border-radius:10px; border:1px solid #e5e7eb; background:#f9fafb; color:#374151; font-weight:700; cursor:pointer;">Cambia account Google</button>
+    </div>
+  </div>
+
+  <!-- TOP HEADER BAR -->
+  <header class="top-header">
+    <div class="brand-group">
+      <div class="brand-logo-icon">S</div>
+      <div class="brand-name">Sancat</div>
+    </div>
+    <div class="header-actions">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>GESTIONALE</span>
+      </div>
+      <div class="user-avatar" title="Staff Sancat">S</div>
+    </div>
+  </header>
+
+  <main class="content-container">
+
+    <!-- ==================== TAB 1: CARICA FOTO (SCHEDA PRINCIPALE) ==================== -->
+    <section id="tabViewCarica" class="tab-page" style="display:none;">
+      <div class="page-title-box">
+        <span class="page-category-tag">UPLOAD CERTIFICATI</span>
+        <div class="title-row">
+          <div>
+            <h1 class="page-heading">Carica Foto</h1>
+            <p class="page-desc">Seleziona prima il corso, poi l'atleta. Il file viene salvato su Drive con Cognome, Nome e Data.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-box">
+        <form id="uploadCertificateForm">
+
+          <!-- 1. FOTO O DOCUMENTO -->
+          <div class="form-group">
+            <label class="form-label">1. Foto o Documento del Certificato</label>
+            <div class="camera-dropzone" id="cameraDropzone">
+              <input type="file" id="certFileInput" accept="image/*,application/pdf" capture="environment">
+              <span class="camera-icon-big">📸</span>
+              <div class="camera-drop-title">Scatta una foto o scegli file</div>
+              <div class="camera-drop-sub">JPG, PNG o PDF da fotocamera o galleria</div>
+            </div>
+            <div class="file-selected-card" id="fileSelectedCard">
+              <span id="fileSelectedName">certificato.jpg</span>
+              <button type="button" id="btnCancelFile" style="background:none;border:none;color:#dc2626;cursor:pointer;font-weight:700;">✕ Rimuovi</button>
+            </div>
+          </div>
+
+          <!-- 2. PRIMA IL CORSO / SQUADRA -->
+          <div class="form-group">
+            <label class="form-label">2. Corso / Squadra</label>
+            <select class="form-select" id="selectUploadCourse" required>
+              <option value="" disabled selected>-- Scegli prima il Corso / Squadra --</option>
+            </select>
+          </div>
+
+          <!-- 3. POI L'ATLETA (FILTRATA IN BASE AL CORSO SCELTO) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>3. Atleta</span>
+              <button type="button" id="btnToggleNewAth" style="background:none;border:none;color:var(--primary);font-size:0.78rem;font-weight:700;cursor:pointer;">+ Nuova Atleta</button>
+            </label>
+            <select class="form-select" id="selectUploadAthlete" required disabled>
+              <option value="" disabled selected>-- Seleziona prima il Corso sopra --</option>
+            </select>
+            <div id="boxNewAthleteField" style="display:none; margin-top:8px;">
+              <input type="text" class="form-input" id="inputNewAthleteName" placeholder="Cognome e Nome (es. Bianchi Sofia)">
+            </div>
+          </div>
+
+          <!-- 4. DATA DI SCADENZA -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>4. Data di Scadenza Certificato</span>
+              <span style="font-weight:normal;color:var(--text-muted);font-size:0.75rem;">Riportata sul documento</span>
+            </label>
+            <input type="date" class="form-input" id="inputUploadExpiry" required>
+          </div>
+
+          <!-- 5. TELEFONO GENITORE & NOTE (OPZIONALI) -->
+          <div class="form-group">
+            <label class="form-label">Telefono Genitore (opzionale)</label>
+            <input type="tel" class="form-input" id="inputUploadPhone" placeholder="Es. 333 1234567">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Note interne (opzionale)</label>
+            <input type="text" class="form-input" id="inputUploadNotes" placeholder="Es. Visita a Villa Donatello...">
+          </div>
+
+          <button type="submit" class="btn-submit-upload" id="btnSubmitUpload">
+            <span id="btnSubmitUploadText">💾 Carica Foto e Salva su Drive</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PANORAMICA ==================== -->
+    <section id="tabViewPanoramica" class="tab-page active">
+      <div class="page-title-box">
+        <span class="page-category-tag">GESTIONALE SANCAT VOLLEY</span>
+        <div class="title-row">
+          <div>
+            <h1 class="page-heading">Panoramica</h1>
+            <p class="page-desc">Atlete, certificati e scadenze. Tutto in un unico posto.</p>
+            <div class="read-timestamp" id="lastReadTime">Caricamento dati...</div>
+          </div>
+          <button type="button" class="btn-refresh" id="btnRefresh" onclick="refreshData()">
+            <span>🔄</span> Aggiorna
+          </button>
+        </div>
+      </div>
+
+      <div onclick="switchDockTab('tabViewDocumenti')" style="margin-bottom: 16px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 1.35rem; width: 40px; height: 40px; border-radius: 12px; background: #ffffff; border: 1px solid #dbeafe; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">📂</span>
+          <div>
+            <div style="font-size: 0.92rem; font-weight: 800; color: #0f172a;">Documenti Societari</div>
+            <div style="font-size: 0.74rem; color: #475569;">Modulo visita medica e omologhe dei campi</div>
+          </div>
+        </div>
+        <span style="color: var(--primary); font-weight: 800; font-size: 1.05rem;">➔</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin: 16px 0 14px 0;">
+        <div style="flex: 1; height: 1px; background: #cbd5e1;"></div>
+        <span style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: #64748b; text-transform: uppercase;">Riepilogo</span>
+        <div style="flex: 1; height: 1px; background: #cbd5e1;"></div>
+      </div>
+
+      <!-- KPI HERO GRID 2x2 -->
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-header">
+            <span class="kpi-title">Atlete attive</span>
+            <span class="kpi-icon-badge">🏐</span>
+          </div>
+          <div class="kpi-val" id="kpiActiveCount">0</div>
+          <div class="kpi-sub">Iscritte nella stagione corrente</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Certificati regolari</span>
+            <span class="kpi-icon-badge" style="background:#dcfce7; color:#16a34a;">🟢</span>
+          </div>
+          <div class="kpi-val" id="kpiValidCount">0</div>
+          <div class="kpi-sub">In regola per allenamenti e gare</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">In scadenza (≤ 30 gg)</span>
+            <span class="kpi-icon-badge" style="background:#fef3c7; color:#f59e0b;">🟡</span>
+          </div>
+          <div class="kpi-val" id="kpiWarningCount" style="color:#d97706;">0</div>
+          <div class="kpi-sub">Da rinnovare entro il mese</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Scaduti o Mancanti</span>
+            <span class="kpi-icon-badge" style="background:#fee2e2; color:#ef4444;">🔴</span>
+          </div>
+          <div class="kpi-val" id="kpiExpiredCount" style="color:#dc2626;">0</div>
+          <div class="kpi-sub">Non possono scendere in campo</div>
+        </div>
+      </div>
+      <div class="kpi-footnote">I conteggi escludono automaticamente le atlete con stato "Non Rinnovato".</div>
+
+      <!-- ALERT SCADENZE URGENTI -->
+      <div class="section-card">
+        <div class="section-card-title">
+          <span>⚠️ Scadenze Urgenti & Avvisi</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="alertCountBadge">0 avvisi</span>
+        </div>
+        <div id="urgentAlertsList">
+          <div class="empty-placeholder">Nessuna urgenza al momento. Tutte le atlete attive sono in regola!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ATLETE ==================== -->
+    <section id="tabViewAtlete" class="tab-page" style="display:none;">
+      <div class="page-title-box">
+        <span class="page-category-tag">REGISTRO SQUADRE</span>
+        <div class="title-row">
+          <div>
+            <h1 class="page-heading">Atlete</h1>
+            <p class="page-desc">Tocca qualsiasi atleta per aprire il dettaglio dal gestionale.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DI RICERCA -->
+      <div class="search-input-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchAthleteInput" placeholder="Cerca atleta per cognome, nome o tel...">
+      </div>
+
+      <!-- FILTRO CORSO IN BOX SELETTORE -->
+      <div class="filter-box-card">
+        <span class="filter-box-label">Corso / Squadra</span>
+        <select class="filter-select" id="selectCourseFilter">
+          <option value="ALL">🏐 Tutti i Corsi e Squadre</option>
+        </select>
+      </div>
+
+      <!-- FILTRI STATO A BOTTONI MULTI-RIGA WRAP -->
+      <div class="filter-buttons-wrap">
+        <button type="button" class="btn-filter-chip active" data-status="ONLY_ACTIVE">🟢 Solo Attive</button>
+        <button type="button" class="btn-filter-chip" data-status="URGENZE">⚠️ Urgenze</button>
+        <button type="button" class="btn-filter-chip" data-status="In Scadenza">🟡 In Scadenza</button>
+        <button type="button" class="btn-filter-chip" data-status="Scaduto">🔴 Scadute</button>
+        <button type="button" class="btn-filter-chip" data-status="ALL">Tutte (Incluso Storico)</button>
+      </div>
+
+      <!-- ELENCO ATLETE -->
+      <div id="athletesListRows">
+        <div class="empty-placeholder">Caricamento elenco in corso...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CALENDARIO PARTITE (FIPAV + UISP) ==================== -->
+    <section id="tabViewCalendario" class="tab-page" style="display:none;">
+      
+      <!-- TESTATA STICKY: RIMANE FISSA IN ALTO QUANDO SCROLLI LE PARTITE -->
+      <div class="calendar-sticky-header">
+        <div class="calendar-header-compact">
+          <div class="calendar-title-compact">
+            <span class="calendar-mini-tag">SANCAT VOLLEY</span>
+            <h2 class="calendar-main-title">Calendario</h2>
+          </div>
+          <div class="calendar-header-actions">
+            <button type="button" class="btn-today-shortcut" onclick="jumpToTodayMatch()" title="Vai alle gare di oggi">
+              📍 Oggi
+            </button>
+            <button type="button" class="btn-refresh btn-refresh-compact" onclick="syncCalendarFromUI()" title="Sincronizza risultati">
+              <span>🔄</span> Aggiorna
+            </button>
+          </div>
+        </div>
+
+        <!-- FILTRI SQUADRE A SCORRIMENTO ORIZZONTALE SLIM (OCCUPANO 1 SOLA RIGA) -->
+        <div class="calendar-chips-scroll" id="calendarFilterButtons">
+          <button type="button" class="btn-filter-chip active" data-match-filter="ALL">Tutte le Squadre</button>
+          <button type="button" class="btn-filter-chip chip-seried" data-match-filter="Serie D F">Serie D F</button>
+          <button type="button" class="btn-filter-chip chip-uisp" data-match-filter="Open A2 UISP">Open A2 UISP</button>
+          <button type="button" class="btn-filter-chip chip-u17" data-match-filter="Under 17 F">Under 17 F</button>
+          <button type="button" class="btn-filter-chip chip-u16-uisp" data-match-filter="Under 16 UISP">Under 16 UISP</button>
+          <button type="button" class="btn-filter-chip chip-u15" data-match-filter="Under 15 F">Under 15 F</button>
+          <button type="button" class="btn-filter-chip chip-u14" data-match-filter="Under 14 F">Under 14 F</button>
+          <button type="button" class="btn-filter-chip chip-u13" data-match-filter="Under 13">Under 13</button>
+          <button type="button" class="btn-filter-chip chip-u12" data-match-filter="Under 12">Under 12</button>
+          <button type="button" class="btn-filter-chip chip-s3-red" data-match-filter="Volley S3 Red">Volley S3 Red</button>
+          <button type="button" class="btn-filter-chip chip-s3-green" data-match-filter="Volley S3 Green">Volley S3 Green</button>
+          <button type="button" class="btn-filter-chip chip-s3-white" data-match-filter="Volley S3 White">Volley S3 White</button>
+        </div>
+      </div>
+
+      <!-- CRONISTORIA & TIMELINE SCROLLABILE SOTTO L'HEADER FISSO -->
+      <div id="sectionTimelineBox">
+        <div class="calendar-timeline-scroll" id="calendarTimelineScroll">
+          
+          <!-- BLOCCO CARICAMENTO GARE PRECEDENTI (MESE PER MESE FINO A SETTEMBRE) -->
+          <div id="loadMorePastWrap" style="text-align:center; padding: 10px 0 12px;">
+            <button type="button" id="btnLoadMorePast" class="btn-load-more-past" onclick="loadMorePastMatches()">
+              ⬆️ Carica gare del mese precedente
+            </button>
+            <div id="seasonStartBadge" style="display:none;" class="season-edge-badge">
+              🏐 Inizio Campionato (Settembre)
+            </div>
+          </div>
+
+          <!-- PARTITE DISPUTATE / RISULTATI (Scrollando in alto) -->
+          <div id="timelinePastContainer"></div>
+
+          <!-- ANCORA CRONOLOGICA: OGGI / PROSSIME GARE -->
+          <div class="timeline-today-divider" id="timelineTodayAnchor">
+            <span class="timeline-today-badge">📍 OGGI · GARE IN PROGRAMMA ⬇️</span>
+          </div>
+
+          <!-- PROSSIME GARE IN PROGRAMMA (Scrollando in basso, gare della settimana evidenziate) -->
+          <div id="timelineUpcomingContainer"></div>
+
+          <!-- BLOCCO CARICAMENTO GARE SUCCESSIVE (MESE PER MESE FINO A FINE STAGIONE) -->
+          <div id="loadMoreFutureWrap" style="text-align:center; padding: 14px 0 20px;">
+            <button type="button" id="btnLoadMoreFuture" class="btn-load-more-past" onclick="loadMoreFutureMatches()">
+              ⬇️ Carica gare del mese successivo
+            </button>
+            <div id="seasonEndBadge" style="display:none;" class="season-edge-badge">
+              🏐 Fine Campionato (Maggio/Giugno)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ALLENAMENTI DELLA SETTIMANA ==================== -->
+    <section id="tabViewAllenamenti" class="tab-page" style="display:none;">
+      <div class="calendar-sticky-header">
+        <div class="calendar-header-compact">
+          <div class="calendar-title-compact">
+            <span class="calendar-mini-tag">SANCAT VOLLEY</span>
+            <h2 class="calendar-main-title">Allenamenti</h2>
+          </div>
+          <div class="calendar-header-actions">
+            <span class="status-pill" style="font-size:0.75rem;">📅 Stagione 26/27</span>
+          </div>
+        </div>
+
+        <!-- FILTRI GIORNI A SCORRIMENTO ORIZZONTALE SLIM -->
+        <div class="calendar-chips-scroll" id="trainingDayFilterButtons">
+          <button type="button" class="btn-filter-chip active" data-day-filter="ALL">Tutta la Settimana</button>
+          <button type="button" class="btn-filter-chip" data-day-filter="Lunedì">Lunedì</button>
+          <button type="button" class="btn-filter-chip" data-day-filter="Martedì">Martedì</button>
+          <button type="button" class="btn-filter-chip" data-day-filter="Mercoledì">Mercoledì</button>
+          <button type="button" class="btn-filter-chip" data-day-filter="Giovedì">Giovedì</button>
+          <button type="button" class="btn-filter-chip" data-day-filter="Venerdì">Venerdì</button>
+        </div>
+      </div>
+
+      <!-- LISTA ALLENAMENTI DINAMICA DAL FOGLIO CORSI_E_ORARI -->
+      <div id="trainingListContainer" style="padding-top: 10px;">
+        <div class="empty-placeholder">Caricamento allenamenti dal foglio Google...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: PRESENZE SQUADRE ==================== -->
+    <section id="tabViewPresenze" class="tab-page" style="display:none;">
+      <div class="calendar-sticky-header">
+        <div class="calendar-header-compact">
+          <div class="calendar-title-compact">
+            <span class="calendar-mini-tag">SANCAT VOLLEY</span>
+            <h2 class="calendar-main-title">Presenze</h2>
+          </div>
+          <div class="presenze-segmented">
+            <button type="button" id="btnPresenzeModeAppello" class="presenze-seg-btn active" onclick="setPresenzeMode('appello')">Appello</button>
+            <button type="button" id="btnPresenzeModeRiepilogo" class="presenze-seg-btn" onclick="setPresenzeMode('riepilogo')">Riepilogo</button>
+          </div>
+        </div>
+
+        <div class="presenze-controls-grid">
+          <select id="presenzeCourseSelect" class="presenze-control-input" onchange="onPresenzeFilterChange()">
+            <option value="">-- Seleziona corso --</option>
+          </select>
+          <input id="presenzeDateInput" type="date" class="presenze-control-input" onchange="onPresenzeFilterChange()">
+        </div>
+      </div>
+
+      <!-- STATO VUOTO INIZIALE -->
+      <div id="presenzeEmptyState" class="empty-placeholder" style="margin-top: 24px; padding: 32px 16px;">
+        <div style="font-size: 2rem; margin-bottom: 8px;">📋</div>
+        <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">Nessun corso selezionato</div>
+        <div style="font-size: 0.78rem; color: #64748b;">Seleziona un corso dal menu sopra per visualizzare l'elenco delle atlete e registrare le presenze.</div>
+      </div>
+
+      <!-- VISTA APPELLO -->
+      <div id="presenzeAppelloBox" style="display:none; padding-top: 10px; padding-bottom: 24px;">
+        <div class="presenze-toolbar">
+          <button type="button" class="btn-all-present" onclick="markAllPresent()">✓ Tutte Presenti (P)</button>
+          <div id="presenzeLiveCounter" style="font-size: 0.74rem; font-weight: 700; color: #475569;"></div>
+        </div>
+        <div id="presenzeAthleteList"></div>
+        <button type="button" id="btnSavePresenze" class="btn-submit-upload" onclick="savePresenzeToSheet()" style="margin-top: 12px;">
+          💾 Salva Presenze su Google Sheet
+        </button>
+      </div>
+
+      <!-- VISTA RIEPILOGO -->
+      <div id="presenzeRiepilogoBox" style="display:none; padding-top: 10px; padding-bottom: 24px;">
+        <!-- TABELLA 1: RIEPILOGO STAGIONE & MESI (SCORRIMENTO ORIZZONTALE) -->
+        <div class="presenze-toolbar" style="font-size: 0.76rem; font-weight: 700; color: #334155;">
+          <span>📊 Riepilogo Stagione &amp; Mesi</span>
+          <span style="color: var(--primary); white-space: nowrap;">Allenamenti: <strong id="presenzeTotalSessions">0</strong></span>
+        </div>
+        <div id="presenzeSummaryContainer"></div>
+
+        <!-- TABELLA 2: DETTAGLIO GIORNALIERO DEL MESE SELEZIONATO -->
+        <div style="margin-top: 18px;">
+          <div class="presenze-toolbar" style="font-size: 0.76rem; font-weight: 700; color: #334155;">
+            <span>📅 Dettaglio mese</span>
+            <select id="presenzeMonthFilter" class="presenze-control-input" onchange="renderPresenzeMonthlyDaily_()" style="width: auto; padding: 6px 10px; font-size: 0.75rem;">
+              <option value="">-- Seleziona mese --</option>
+            </select>
+          </div>
+          <div id="presenzeMonthlyDailyContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB DOCUMENTI SOCIETARI ==================== -->
+    <section id="tabViewDocumenti" class="tab-page" style="display:none;">
+      <div class="page-title-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="page-category-tag">ARCHIVIO SOCIETÀ</span>
+          <button type="button" onclick="switchDockTab('tabViewPanoramica')" style="background:#f1f5f9; border:none; border-radius:8px; padding:5px 10px; font-size:0.75rem; font-weight:700; color:#334155; cursor:pointer;">← Panoramica</button>
+        </div>
+        <h1 class="page-heading">Documenti Societari</h1>
+        <p class="page-desc">Modulo per la visita medica e omologhe dei campi di gioco.</p>
+      </div>
+
+      <div id="documentsListContainer">
+        <div class="empty-placeholder">Caricamento documenti...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: STAFF (OSCURATO TEMPORANEAMENTE) ==================== -->
+    <section id="tabViewStaff" class="tab-page" style="display:none;">
+      <div class="page-title-box">
+        <span class="page-category-tag">SOCIETÀ & STAFF</span>
+        <div class="title-row">
+          <div>
+            <h1 class="page-heading">Staff</h1>
+            <p class="page-desc">Allenatori, dirigenti accompagnatori e staff tecnico.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-input-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchStaffInput" placeholder="Cerca membro dello staff...">
+      </div>
+
+      <div id="staffListRows">
+        <div class="empty-placeholder">Caricamento staff...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       FINESTRELLA MODAL POPUP (EXACT FLOWY SCREENSHOT DESIGN)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="athleteModalBackdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-top-tag">DETTAGLIO DAL GESTIONALE</div>
+      <div class="modal-header-row">
+        <div class="modal-main-title" id="mTitleName">Sofia Bianchi</div>
+        <button type="button" class="modal-btn-close" onclick="closeAthleteModal()" title="Chiudi">✕</button>
+      </div>
+
+      <div class="modal-badges-row">
+        <span class="modal-pill" id="mBadgeStatus">🟢 Regolare (79 gg)</span>
+        <span class="modal-pill badge-corso" id="mBadgeCourse">Minivolley S3 White</span>
+        <span class="modal-pill" id="mBadgeStato" style="background:#f1f5f9; color:#475569;">Attivo</span>
+      </div>
+
+      <div class="modal-keyvalue-table">
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Corso / Gruppo</span>
+          <span class="modal-kv-value" id="mRowCourse">Minivolley S3 White</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Scadenza Certificato</span>
+          <span class="modal-kv-value" id="mRowExpiry">15/02/2027</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Stato Iscrizione</span>
+          <select id="mSelectStato" onchange="onModalStatoChange()" style="border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:0.82rem; font-weight:700; background:#fff; color:var(--text); cursor:pointer;">
+            <option value="Attivo">Attivo</option>
+            <option value="Non Rinnovato">Non Rinnovato</option>
+          </select>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Data di Nascita</span>
+          <span class="modal-kv-value" id="mRowBirth">14/05/2018</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Telefono Genitore</span>
+          <span class="modal-kv-value" id="mRowPhone">333 1122334</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Email Genitore</span>
+          <span class="modal-kv-value" id="mRowEmail">-</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Note interne</span>
+          <span class="modal-kv-value" id="mRowNotes">-</span>
+        </div>
+      </div>
+
+      <div class="modal-disclaimer-text">
+        La visita medica sportiva ha validità legale di 365 giorni. Lo stato iscrizione resta separato.
+      </div>
+
+      <a href="https://docs.google.com/spreadsheets/d/1amgyrBJ2qpSWidkQ4dFD0lFCRsV1GRA2bA4jNFE5Bxs/edit?usp=drivesdk" target="_blank" class="btn-modal-action-primary" id="mBtnOpenSheet">
+        <span>Apri atleta nel gestionale</span> ➔
+      </a>
+
+      <a href="#" target="_blank" class="btn-modal-action-primary" id="mBtnOpenDrive" style="display:none; color:#15803d; border-color:#bbf7d0; background:#f0fdf4;">
+        <span>Visualizza certificato su Drive</span> 📄
+      </a>
+
+      <button type="button" class="btn-modal-upload-action" onclick="goToUploadForCurrentModalAthlete()">
+        <span>📷 Carica Nuovo Certificato</span>
+      </button>
+
+      <div class="modal-info-footer">
+        Solo consultazione. Aprire il dettaglio non modifica il gestionale.
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       FINESTRELLA MODAL POPUP DETTAGLIO PARTITA (FLOWY STYLE)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="matchModalBackdrop" onclick="handleMatchBackdropClick(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-top-tag">DETTAGLIO GARA</div>
+      <div class="modal-header-row">
+        <div class="modal-main-title" id="mMatchTitle" style="font-size: 1.35rem;">Serie D Regionale</div>
+        <button type="button" class="modal-btn-close" onclick="closeMatchModal()" title="Chiudi">✕</button>
+      </div>
+
+      <div class="modal-badges-row">
+        <span class="modal-pill badge-corso" id="mMatchBadgeCat">Serie D F</span>
+        <span class="modal-pill status-regolare" id="mMatchBadgeStatus">🟢 In Programma</span>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px; margin-bottom:16px;">
+        <div style="font-size:0.75rem; color:#64748b; font-weight:700; margin-bottom:4px;">INCONTRO</div>
+        <div style="font-size:1.08rem; font-weight:800; color:#0f172a; line-height:1.3;" id="mMatchTeams">SANCAT 🆚 OSPITI</div>
+        <div id="mMatchScoreBig" style="font-size:1.3rem; font-weight:800; color:#15803d; margin-top:6px; display:none;">3 - 0</div>
+      </div>
+
+      <div class="modal-keyvalue-table">
+        <div class="modal-kv-row" id="mMatchRowDay" style="display:none;">
+          <span class="modal-kv-label">Giornata</span>
+          <span class="modal-kv-value" id="mMatchDay" style="font-weight:800; color:#1e3a8a;">-</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Data e Orario</span>
+          <span class="modal-kv-value" id="mMatchDateTime">Sabato 28/11 ore 18:00</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Campionato / Girone</span>
+          <span class="modal-kv-value" id="mMatchGirone">-</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Palestra / Impianto</span>
+          <span class="modal-kv-value" id="mMatchGym">-</span>
+        </div>
+        <div class="modal-kv-row">
+          <span class="modal-kv-label">Indirizzo</span>
+          <span class="modal-kv-value" id="mMatchAddress">-</span>
+        </div>
+        <div class="modal-kv-row" id="mMatchRowSets" style="display:none;">
+          <span class="modal-kv-label">Parziali Set</span>
+          <span class="modal-kv-value" id="mMatchSets">-</span>
+        </div>
+      </div>
+
+      <div class="modal-disclaimer-text">
+        Dati sincronizzati automaticamente con i calendari ufficiali FIPAV e UISP. Gli orari possono subire variazioni deliberate dai comitati.
+      </div>
+
+      <a href="#" target="_blank" class="btn-modal-action-primary" id="mBtnOpenMatchOfficial">
+        <span>Apri partita sul sito ufficiale</span> ➔
+      </a>
+
+      <div class="modal-info-footer">
+        Solo consultazione. Dati sincronizzati con i portali FIPAV e UISP.
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM DOCK NAVIGATION -->
+  <nav class="bottom-dock">
+    <button type="button" class="dock-tab active" data-tab="tabViewPanoramica" onclick="switchDockTab('tabViewPanoramica')">
+      <span class="dock-tab-icon">⊞</span>
+      <span>Panoramica</span>
+    </button>
+    <button type="button" class="dock-tab" data-tab="tabViewCarica" onclick="switchDockTab('tabViewCarica')">
+      <span class="dock-tab-icon">📸</span>
+      <span>Carica Foto</span>
+    </button>
+    <button type="button" class="dock-tab" data-tab="tabViewAtlete" onclick="switchDockTab('tabViewAtlete')">
+      <span class="dock-tab-icon">👥</span>
+      <span>Atlete</span>
+    </button>
+    <button type="button" class="dock-tab" data-tab="tabViewCalendario" onclick="switchDockTab('tabViewCalendario')">
+      <span class="dock-tab-icon">📅</span>
+      <span>Partite</span>
+    </button>
+    <button type="button" class="dock-tab" data-tab="tabViewAllenamenti" onclick="switchDockTab('tabViewAllenamenti')">
+      <span class="dock-tab-icon">⏱️</span>
+      <span>Allenamenti</span>
+    </button>
+    <button type="button" class="dock-tab" data-tab="tabViewPresenze" onclick="switchDockTab('tabViewPresenze')">
+      <span class="dock-tab-icon">📋</span>
+      <span>Presenze</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toastBox">Notifica</div>
+
+  <!--PRELOAD_DATA-->
+
+  <script>
+    let appData = {
+      season: '2026/2027',
+      courses: [],
+      roles: [],
+      athletes: [],
+      staff: [],
+      matches: [],
+      activeMatchFilter: 'ALL',
+      trainings: [],
+      activeTrainingDayFilter: 'ALL',
+      pastMonthsLoaded: 1,
+      futureMonthsLoaded: 1,
+      selectedFile: null,
+      currentAthleteDetail: null,
+      currentModalItem: null,
+      currentMatchModalItem: null
+    };
+
+    let activeCourseFilter = 'ALL';
+    let activeStatusFilter = 'ONLY_ACTIVE';
+
+    // =========================================================================
+    // PWA BRIDGE + GOOGLE IDENTITY SERVICES (solo su GitHub Pages / fuori Apps Script)
+    // =========================================================================
+    const PWA_CONFIG = {
+      APPS_SCRIPT_URL: 'INCOLLA_QUI_URL_WEB_APP_APPS_SCRIPT',
+      GOOGLE_CLIENT_ID: 'INCOLLA_QUI_GOOGLE_OAUTH_CLIENT_ID'
+    };
+
+    const _nativeAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+
+    function getStoredGoogleToken_() {
+      try {
+        const tok = localStorage.getItem('sancat_google_id_token') || '';
+        if (!tok) return '';
+        const parts = tok.split('.');
+        if (parts.length !== 3) return '';
+        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (payload.exp && Date.now() / 1000 > payload.exp - 60) {
+          localStorage.removeItem('sancat_google_id_token');
+          return '';
+        }
+        return tok;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function pwaLogout() {
+      localStorage.removeItem('sancat_google_id_token');
+      localStorage.removeItem('sancat_portal_cache_v1');
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.disableAutoSelect();
+      }
+      location.reload();
+    }
+
+    function showPwaAuthError(msg) {
+      const overlay = document.getElementById('pwaAuthOverlay');
+      const errBox = document.getElementById('pwaAuthError');
+      const switchBtn = document.getElementById('pwaSwitchAccountBtn');
+      if (overlay) overlay.style.display = 'flex';
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+      if (switchBtn) switchBtn.style.display = 'block';
+    }
+
+    function createPwaRunner_(successCb, failureCb) {
+      return new Proxy({}, {
+        get(_, prop) {
+          if (prop === 'withSuccessHandler') {
+            return fn => createPwaRunner_(fn, failureCb);
+          }
+          if (prop === 'withFailureHandler') {
+            return fn => createPwaRunner_(successCb, fn);
+          }
+          return (...args) => {
+            const idToken = getStoredGoogleToken_();
+            if (!idToken) {
+              showPwaAuthError('Sessione Google scaduta. Accedi di nuovo.');
+              if (failureCb) failureCb('Sessione scaduta');
+              return;
+            }
+            if (!PWA_CONFIG.APPS_SCRIPT_URL || PWA_CONFIG.APPS_SCRIPT_URL.startsWith('INCOLLA_')) {
+              const msg = 'URL Apps Script non ancora configurato in PWA_CONFIG.';
+              showPwaAuthError(msg);
+              if (failureCb) failureCb(msg);
+              return;
+            }
+            fetch(PWA_CONFIG.APPS_SCRIPT_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: prop, args: args, idToken: idToken })
+            })
+            .then(r => r.json())
+            .then(data => {
+              if (data && data.unauthorized) {
+                showPwaAuthError(data.error || 'Account Google non autorizzato.');
+                if (failureCb) failureCb(data.error || 'Non autorizzato');
+                return;
+              }
+              if (successCb) successCb(data);
+            })
+            .catch(err => {
+              if (failureCb) failureCb(err);
+            });
+          };
+        }
+      });
+    }
+
+    if (!_nativeAppsScript) {
+      window.google = window.google || {};
+      window.google.script = { run: createPwaRunner_(null, null) };
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    }
+
+    function initPwaGoogleSignIn_(onSignedIn) {
+      if (_nativeAppsScript) {
+        onSignedIn();
+        return;
+      }
+      if (getStoredGoogleToken_()) {
+        onSignedIn();
+        return;
+      }
+      const overlay = document.getElementById('pwaAuthOverlay');
+      if (overlay) overlay.style.display = 'flex';
+
+      if (!PWA_CONFIG.GOOGLE_CLIENT_ID || PWA_CONFIG.GOOGLE_CLIENT_ID.startsWith('INCOLLA_')) {
+        showPwaAuthError('Configura GOOGLE_CLIENT_ID in index.html per attivare Accedi con Google.');
+        return;
+      }
+
+      const tryRender = () => {
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.initialize({
+            client_id: PWA_CONFIG.GOOGLE_CLIENT_ID,
+            callback: (resp) => {
+              if (resp && resp.credential) {
+                localStorage.setItem('sancat_google_id_token', resp.credential);
+                const errBox = document.getElementById('pwaAuthError');
+                if (errBox) errBox.style.display = 'none';
+                if (overlay) overlay.style.display = 'none';
+                onSignedIn();
+              }
+            }
+          });
+          google.accounts.id.renderButton(
+            document.getElementById('googleSignInBtn'),
+            { theme: 'outline', size: 'large', width: 280, text: 'signin_with', locale: 'it' }
+          );
+        } else {
+          setTimeout(tryRender, 200);
+        }
+      };
+      tryRender();
+    }
+
+    const isAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+
+    // INIZIALIZZAZIONE (USA I DATI PRECARICATI DAL SERVER SE DISPONIBILI)
+    function initApp() {
+      setupEvents();
+      let preloaded = null;
+      try {
+        const el = document.getElementById('preloadedPortalData');
+        if (el && el.textContent && el.textContent.trim().startsWith('{')) {
+          preloaded = JSON.parse(el.textContent);
+        }
+      } catch (e) {
+        preloaded = null;
+      }
+
+      if (preloaded && preloaded.success) {
+        const now = new Date();
+        const timeElem = document.getElementById('lastReadTime');
+        if (timeElem) {
+          timeElem.textContent = `Letto il ${now.toLocaleDateString('it-IT')}, ${now.toLocaleTimeString('it-IT')}`;
+        }
+        onDataReceived(preloaded);
+      } else {
+        // Fallback ultra-rapido da localStorage mentre aggiorna in background
+        try {
+          const cachedStr = localStorage.getItem('sancat_portal_cache_v1');
+          if (cachedStr) {
+            const cached = JSON.parse(cachedStr);
+            if (cached && cached.success) onDataReceived(cached);
+          }
+        } catch (e) {}
+        refreshData(false);
+      }
+    }
+
+    const startApp_ = () => initPwaGoogleSignIn_(initApp);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startApp_);
+    } else {
+      startApp_();
+    }
+
+    function setupEvents() {
+      // File Selection
+      const certFileInput = document.getElementById('certFileInput');
+      const fileSelectedCard = document.getElementById('fileSelectedCard');
+      const fileSelectedName = document.getElementById('fileSelectedName');
+      const btnCancelFile = document.getElementById('btnCancelFile');
+
+      if (certFileInput) {
+        certFileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            appData.selectedFile = e.target.files[0];
+            fileSelectedName.textContent = `📄 ${appData.selectedFile.name} (${(appData.selectedFile.size/1024).toFixed(0)} KB)`;
+            fileSelectedCard.classList.add('active');
+            const dropzone = document.getElementById('cameraDropzone');
+            if (dropzone) dropzone.style.display = 'none';
+          }
+        });
+      }
+
+      if (btnCancelFile) {
+        btnCancelFile.addEventListener('click', () => {
+          if (certFileInput) certFileInput.value = '';
+          appData.selectedFile = null;
+          if (fileSelectedCard) fileSelectedCard.classList.remove('active');
+          const dropzone = document.getElementById('cameraDropzone');
+          if (dropzone) dropzone.style.display = 'block';
+        });
+      }
+
+      // Toggle Nuova Atleta in form
+      const btnToggleNewAth = document.getElementById('btnToggleNewAth');
+      const boxNewAthleteField = document.getElementById('boxNewAthleteField');
+      const inputNewAthleteName = document.getElementById('inputNewAthleteName');
+      const selectUploadAthlete = document.getElementById('selectUploadAthlete');
+
+      if (btnToggleNewAth) {
+        btnToggleNewAth.addEventListener('click', () => {
+          const isHidden = boxNewAthleteField.style.display === 'none';
+          if (isHidden) {
+            boxNewAthleteField.style.display = 'block';
+            selectUploadAthlete.value = '';
+            selectUploadAthlete.disabled = true;
+            btnToggleNewAth.textContent = '✕ Annulla';
+            inputNewAthleteName.focus();
+          } else {
+            boxNewAthleteField.style.display = 'none';
+            selectUploadAthlete.disabled = false;
+            btnToggleNewAth.textContent = '+ Nuova Atleta';
+            inputNewAthleteName.value = '';
+          }
+        });
+      }
+
+      // Precompila form quando si sceglie un'atleta esistente
+      if (selectUploadAthlete) {
+        selectUploadAthlete.addEventListener('change', () => {
+          const id = selectUploadAthlete.value;
+          const ath = appData.athletes.find(a => a.id === id);
+          if (ath) {
+            const elCourse = document.getElementById('selectUploadCourse');
+            if (elCourse && ath.course) elCourse.value = ath.course;
+            const elExpiry = document.getElementById('inputUploadExpiry');
+            if (elExpiry && ath.expiryDate) elExpiry.value = ath.expiryDate;
+            const elCert = document.getElementById('selectUploadCertType');
+            if (elCert && ath.certType) elCert.value = ath.certType;
+            const elPhone = document.getElementById('inputUploadPhone');
+            if (elPhone && ath.phone) elPhone.value = ath.phone;
+            const elNotes = document.getElementById('inputUploadNotes');
+            if (elNotes && ath.notes) elNotes.value = ath.notes;
+            const elStato = document.getElementById('selectUploadStato');
+            if (elStato && ath.stato) elStato.value = ath.stato;
+          }
+        });
+      }
+
+      // Form submit
+      const uploadForm = document.getElementById('uploadCertificateForm');
+      if (uploadForm) uploadForm.addEventListener('submit', handleUploadSubmit);
+
+      // Ricerca Atlete & Staff
+      const searchAth = document.getElementById('searchAthleteInput');
+      if (searchAth) searchAth.addEventListener('input', renderAthletesList);
+      const searchStaff = document.getElementById('searchStaffInput');
+      if (searchStaff) searchStaff.addEventListener('input', renderStaffList);
+
+      // Filtro Corsi Panoramica/Atlete
+      const selectCourseFilter = document.getElementById('selectCourseFilter');
+      if (selectCourseFilter) {
+        selectCourseFilter.addEventListener('change', (e) => {
+          activeCourseFilter = e.target.value;
+          renderAthletesList();
+        });
+      }
+
+      // Cambio Corso in Upload -> filtra lista atlete
+      const selectUploadCourse = document.getElementById('selectUploadCourse');
+      if (selectUploadCourse) {
+        selectUploadCourse.addEventListener('change', (e) => {
+          if (typeof onUploadCourseChanged === 'function') {
+            onUploadCourseChanged(e.target.value);
+          }
+        });
+      }
+
+      // Filtri Stato Atlete
+      document.querySelectorAll('#tabViewAtlete .btn-filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#tabViewAtlete .btn-filter-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeStatusFilter = btn.getAttribute('data-status');
+          renderAthletesList();
+        });
+      });
+
+      // Listener click esplicito sui pulsanti della barra inferiore
+      document.querySelectorAll('.dock-tab').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const tabId = btn.getAttribute('data-tab');
+          if (tabId) switchDockTab(tabId);
+        });
+      });
+
+      // Filtri Giorni Allenamenti
+      document.querySelectorAll('#trainingDayFilterButtons .btn-filter-chip').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          document.querySelectorAll('#trainingDayFilterButtons .btn-filter-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          appData.activeTrainingDayFilter = btn.getAttribute('data-day-filter') || 'ALL';
+          renderTrainingList();
+        });
+      });
+
+      // Filtri Categorie Calendario Partite
+      document.querySelectorAll('#calendarFilterButtons .btn-filter-chip').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          document.querySelectorAll('#calendarFilterButtons .btn-filter-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          appData.activeMatchFilter = btn.getAttribute('data-match-filter') || 'ALL';
+          appData.pastMonthsLoaded = 1;
+          appData.futureMonthsLoaded = 1;
+          renderCalendarList(false);
+        });
+      });
+
+      // Escape key chiude modali
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAthleteModal();
+          closeMatchModal();
+        }
+      });
+    }
+
+    function switchDockTab(tabId) {
+      document.querySelectorAll('.dock-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      });
+      document.querySelectorAll('.tab-page').forEach(page => {
+        page.style.display = 'none';
+      });
+      const targetPage = document.getElementById(tabId);
+      if (targetPage) {
+        targetPage.style.display = 'block';
+      }
+      closeAthleteModal();
+      closeMatchModal();
+
+      // Torna sempre in cima alla pagina quando si cambia scheda, tranne nel calendario partite
+      if (tabId !== 'tabViewCalendario') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+
+      if (tabId === 'tabViewAtlete') {
+        renderAthletesList();
+      } else if (tabId === 'tabViewPanoramica') {
+        renderPanoramicaStats();
+      } else if (tabId === 'tabViewCalendario') {
+        renderCalendarList(true);
+        setTimeout(() => {
+          jumpToTodayMatch(false);
+        }, 80);
+      } else if (tabId === 'tabViewAllenamenti') {
+        renderTrainingList();
+      } else if (tabId === 'tabViewPresenze') {
+        initPresenzeTab();
+      } else if (tabId === 'tabViewDocumenti') {
+        loadDocumentsList();
+      } else if (tabId === 'tabViewStaff') {
+        renderStaffList();
+      }
+    }
+
+    function refreshData(forceRefresh = true) {
+      const btn = document.getElementById('btnRefresh');
+      if (btn) btn.disabled = true;
+
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('it-IT') + ', ' + now.toLocaleTimeString('it-IT');
+      const timeElem = document.getElementById('lastReadTime');
+      if (timeElem) timeElem.textContent = `Letto il ${timeStr}`;
+
+      if (isAppsScript) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (btn) btn.disabled = false;
+            onDataReceived(res);
+          })
+          .withFailureHandler(err => {
+            if (btn) btn.disabled = false;
+            showToast('Errore lettura: ' + err, 'error');
+          })
+          .getPortalData(forceRefresh);
+      } else {
+        // Mock locale per test di visualizzazione interfaccia (NESSUNA PARTITA HARDCODED: sono sul Google Sheet!)
+        setTimeout(() => {
+          if (btn) btn.disabled = false;
+          const mockData = {
+            success: true,
+            currentSeason: '2026/2027',
+            courses: [
+              'Minivolley S3 White (Primi Passi)',
+              'Minivolley S3 Green (Base)',
+              'Minivolley S3 Red (Avanzato)',
+              'Under 12 Femminile',
+              'Under 13 Femminile',
+              'Under 14 Femminile',
+              'Under 16 Femminile',
+              'Under 18 Femminile',
+              'Prima Squadra',
+              'Amatori / Misto'
+            ],
+            roles: [
+              '1° Allenatore',
+              '2° Allenatore / Aiuto',
+              'Smart Coach (Minivolley)',
+              'Dirigente Accompagnatore',
+              'Direttore Tecnico / Segreteria',
+              'Preparatore Atletico'
+            ],
+            athletes: [
+              { id: '1', fullName: 'Rossi Emma', stato: 'Attivo', stagione: '2026/2027', course: 'Under 14 Femminile', birthDate: '2013-05-12', certType: 'Agonistico', expiryDate: '2026-11-20', daysRemaining: -8, status: 'Scaduto', phone: '333 1122334', fileUrl: '', notes: 'Contattata la madre' },
+              { id: '2', fullName: 'Bianchi Sofia', stato: 'Attivo', stagione: '2026/2027', course: 'Under 14 Femminile', birthDate: '2013-08-22', certType: 'Agonistico', expiryDate: '2026-12-05', daysRemaining: 7, status: 'In Scadenza', phone: '334 2233445', fileUrl: '', notes: '' },
+              { id: '3', fullName: 'Verdi Martina', stato: 'Attivo', stagione: '2026/2027', course: 'Minivolley S3 Red (Avanzato)', birthDate: '2015-02-14', certType: 'Non Agonistico', expiryDate: '2027-04-10', daysRemaining: 133, status: 'Regolare', phone: '335 3344556', fileUrl: '', notes: '' },
+              { id: '4', fullName: 'Conti Giulia', stato: 'In Prova', stagione: '2026/2027', course: 'Minivolley S3 White (Primi Passi)', birthDate: '2017-10-01', certType: 'Non Agonistico', expiryDate: '', daysRemaining: null, status: 'Mancante', phone: '338 4455667', fileUrl: '', notes: 'In attesa certificato pediatra' }
+            ],
+            staff: [
+              { id: '1', fullName: 'Baccani Marco', stato: 'Attivo', role: '1° Allenatore', squad: 'Serie D Regionale / U17', birthDate: '1978-04-12', expiryDate: '2027-09-30', daysRemaining: 306, status: 'Regolare', phone: '335 9876543', fileUrl: '', notes: '' },
+              { id: '2', fullName: 'Neri Elena', stato: 'Attivo', role: '2° Allenatore / Aiuto', squad: 'Under 14 Femminile', birthDate: '1992-06-18', expiryDate: '2026-12-13', daysRemaining: 15, status: 'In Scadenza', phone: '339 1234567', fileUrl: '', notes: '' }
+            ],
+            matches: [] // ZERO partite hardcodate nel frontend: vivono e vengono caricate ESCLUSIVAMENTE dal foglio Google Sheet Partite_Calendario! (in Apps Script sono caricate dinamicamente dal foglio!)
+          };
+          onDataReceived(mockData);
+        }, 300);
+      }
+    }
+
+    function onDataReceived(res) {
+      if (!res.success) { showToast('Errore: ' + res.error, 'error'); return; }
+      try {
+        localStorage.setItem('sancat_portal_cache_v1', JSON.stringify(res));
+      } catch (e) {}
+      if (res.currentSeason) appData.season = res.currentSeason;
+      appData.courses = res.courses || [];
+      appData.roles = res.roles || [];
+      appData.athletes = res.athletes || [];
+      appData.staff = res.staff || [];
+      appData.matches = res.matches || [];
+
+      // Calcola isPast e isThisWeek lato frontend per ogni partita
+      const _today = new Date(); _today.setHours(0,0,0,0);
+      const _dow = _today.getDay();
+      const _startW = new Date(_today);
+      _startW.setDate(_today.getDate() - (_dow === 0 ? 6 : _dow - 1));
+      _startW.setHours(0,0,0,0);
+      const _endW = new Date(_startW);
+      _endW.setDate(_startW.getDate() + 6);
+      _endW.setHours(23,59,59,999);
+
+      let _firstWeekSet = false;
+      appData.matches.forEach(function(m) {
+        const mDate = m.date ? new Date(m.date) : null;
+        if (mDate) {
+          m.isPast = (m.status === 'GIOCATA') || (mDate < _today);
+          // Badge su TUTTE le partite della settimana (Lun-Dom), giocate o no
+          m.isThisWeek = (mDate >= _startW && mDate <= _endW);
+        } else {
+          m.isPast = false;
+          m.isThisWeek = false;
+        }
+      });
+      appData.trainings = res.trainings || [];
+
+      populateCourseSelectFilter();
+      populateUploadCourseSelect();
+      renderPanoramicaStats();
+
+      // Rendering progressivo in background per non bloccare il thread UI su mobile
+      setTimeout(() => { renderCalendarList(); }, 10);
+      setTimeout(() => { renderTrainingList(); }, 30);
+      setTimeout(() => { renderAthletesList(); renderStaffList(); }, 60);
+    }
+
+    function renderPanoramicaStats() {
+      const activeAthletes = appData.athletes.filter(a => a.stato === 'Attivo' || a.stato === 'In Prova');
+      const valid = activeAthletes.filter(a => a.status === 'Regolare').length;
+      const warning = activeAthletes.filter(a => a.status === 'In Scadenza').length;
+      const expired = activeAthletes.filter(a => a.status === 'Scaduto' || a.status === 'Mancante').length;
+
+      document.getElementById('kpiActiveCount').textContent = activeAthletes.length;
+      document.getElementById('kpiValidCount').textContent = valid;
+      document.getElementById('kpiWarningCount').textContent = warning;
+      document.getElementById('kpiExpiredCount').textContent = expired;
+
+      const urgentList = activeAthletes
+        .filter(a => a.status === 'Scaduto' || a.status === 'In Scadenza' || a.status === 'Mancante')
+        .sort((a, b) => {
+          const rank = s => (s === 'Scaduto' || s === 'Mancante') ? 0 : 1;
+          const rDiff = rank(a.status) - rank(b.status);
+          if (rDiff !== 0) return rDiff;
+          // Entro i due gruppi: se entrambi hanno daysRemaining, ordina per urgenza crescente
+          const dA = (a.daysRemaining !== null && a.daysRemaining !== undefined) ? a.daysRemaining : -99999;
+          const dB = (b.daysRemaining !== null && b.daysRemaining !== undefined) ? b.daysRemaining : -99999;
+          if (dA !== dB) return dA - dB;
+          return (a.fullName || '').localeCompare(b.fullName || '', 'it');
+        });
+      document.getElementById('alertCountBadge').textContent = `${urgentList.length} avvisi`;
+
+      const alertContainer = document.getElementById('urgentAlertsList');
+      if (urgentList.length === 0) {
+        alertContainer.innerHTML = '<div class="empty-placeholder">Nessuna urgenza al momento. Tutte le atlete attive sono in regola!</div>';
+        return;
+      }
+
+      alertContainer.innerHTML = '';
+      const alertFrag = document.createDocumentFragment();
+      urgentList.forEach(a => {
+        const indClass = a.status === 'Scaduto' || a.status === 'Mancante' ? 'danger' : 'warning';
+        const bText = a.status === 'Scaduto' ? `Scaduto (${Math.abs(a.daysRemaining)} gg fa)` : (a.status === 'In Scadenza' ? `Scade tra ${a.daysRemaining} gg` : 'Mancante');
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'alert-item';
+        itemDiv.innerHTML = `
+          <div class="alert-left">
+            <span class="alert-indicator ${indClass}"></span>
+            <div>
+              <div class="alert-name">${escapeHtml(a.fullName)}</div>
+              <div class="alert-course">${escapeHtml(a.course)}</div>
+            </div>
+          </div>
+          <span class="alert-badge ${indClass}">${bText} ➔</span>
+        `;
+        itemDiv.addEventListener('click', () => openAthleteModal(a));
+        alertFrag.appendChild(itemDiv);
+      });
+      alertContainer.appendChild(alertFrag);
+    }
+
+    function populateCourseSelectFilter() {
+      const sel = document.getElementById('selectCourseFilter');
+      sel.innerHTML = '<option value="ALL">🏐 Tutti i Corsi e Squadre</option>';
+      appData.courses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    // POPOLA IL MENU DEI CORSI NELLA TAB "CARICA FOTO"
+    function populateUploadCourseSelect() {
+      const selCourse = document.getElementById('selectUploadCourse');
+      selCourse.innerHTML = '<option value="" disabled selected>-- Scegli prima il Corso / Squadra --</option>';
+      appData.courses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        selCourse.appendChild(opt);
+      });
+
+      // Reset menu atlete
+      const selAth = document.getElementById('selectUploadAthlete');
+      selAth.innerHTML = '<option value="" disabled selected>-- Seleziona prima il Corso sopra --</option>';
+      selAth.disabled = true;
+    }
+
+    // QUANDO CAMBIA IL CORSO NELL'UPLOAD: FILTRA LE ATLETE DI QUEL CORSO!
+    function onUploadCourseChanged(selectedCourse) {
+      const selAth = document.getElementById('selectUploadAthlete');
+      selAth.innerHTML = '<option value="" disabled selected>-- Seleziona Atleta --</option>';
+
+      // Filtra atlete di questo corso (solo attive/in prova di preferenza)
+      const filtered = appData.athletes.filter(a => a.course === selectedCourse);
+
+      if (filtered.length === 0) {
+        selAth.innerHTML = '<option value="" disabled selected>Nessuna atleta in questo corso (usa "+ Nuova Atleta")</option>';
+        selAth.disabled = false;
+        return;
+      }
+
+      filtered.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = `${a.fullName} (${a.status})`;
+        selAth.appendChild(opt);
+      });
+
+      selAth.disabled = false;
+    }
+
+    function renderAthletesList() {
+      const container = document.getElementById('athletesListRows');
+      const q = document.getElementById('searchAthleteInput').value.trim().toLowerCase();
+
+      let list = appData.athletes.filter(a => {
+        const matchName = a.fullName.toLowerCase().includes(q) || (a.phone && a.phone.includes(q));
+        if (!matchName) return false;
+
+        if (activeCourseFilter !== 'ALL' && a.course !== activeCourseFilter) return false;
+
+        if (activeStatusFilter === 'ONLY_ACTIVE') {
+          return a.stato === 'Attivo' || a.stato === 'In Prova';
+        } else if (activeStatusFilter === 'URGENZE') {
+          return (a.stato === 'Attivo' || a.stato === 'In Prova') && (a.status === 'Scaduto' || a.status === 'In Scadenza' || a.status === 'Mancante');
+        } else if (activeStatusFilter === 'In Scadenza') {
+          return a.status === 'In Scadenza';
+        } else if (activeStatusFilter === 'Scaduto') {
+          return a.status === 'Scaduto';
+        }
+        return true;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-placeholder">Nessuna atleta trovata con i filtri attuali.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach(a => {
+        let tagClass = 'mancante';
+        let tagText = '⚪ Mancante';
+        if (a.status === 'Regolare') { tagClass = 'regolare'; tagText = `🟢 ${a.daysRemaining} gg`; }
+        else if (a.status === 'In Scadenza') { tagClass = 'in-scadenza'; tagText = `🟡 ${a.daysRemaining} gg`; }
+        else if (a.status === 'Scaduto') { tagClass = 'scaduto'; tagText = `🔴 Scaduto`; }
+        else if (a.status === 'Archiviato') { tagClass = 'archiviato'; tagText = '⚪ Archiviato'; }
+
+        const expPreview = a.expiryDate ? `Scad: ${formatDateIT(a.expiryDate)}` : 'Nessuna data';
+
+        const row = document.createElement('div');
+        row.className = 'athlete-row-card';
+        row.innerHTML = `
+          <div class="athlete-main-info">
+            <div class="ath-name">
+              ${escapeHtml(a.fullName)}
+              ${a.stato !== 'Attivo' ? `<span style="font-size:0.68rem; padding:1px 6px; border-radius:10px; background:#f1f5f9; color:#64748b;">${escapeHtml(a.stato)}</span>` : ''}
+            </div>
+            <div class="ath-course">${escapeHtml(a.course)}</div>
+            <div class="ath-meta-preview">${expPreview}</div>
+          </div>
+          <div class="ath-status-col">
+            <span class="status-tag ${tagClass}">${tagText}</span>
+            <span class="chevron-right">›</span>
+          </div>
+        `;
+        row.addEventListener('click', () => openAthleteModal(a));
+        container.appendChild(row);
+      });
+    }
+
+    // APERTURA FINESTRELLA MODAL POPUP
+    function openAthleteModal(athlete) {
+      if (!athlete) return;
+      appData.currentModalItem = athlete;
+
+      document.getElementById('mTitleName').textContent = athlete.fullName || '-';
+
+      const rawStatus = (athlete.status || 'Mancante').toString();
+      const bStatus = document.getElementById('mBadgeStatus');
+      bStatus.className = 'modal-pill status-' + rawStatus.toLowerCase().replace(/\s+/g, '-');
+      if (rawStatus === 'Regolare') {
+        bStatus.textContent = `🟢 Valido (${athlete.daysRemaining != null ? athlete.daysRemaining : 0} gg)`;
+      } else if (rawStatus === 'In Scadenza') {
+        bStatus.textContent = `🟡 Scade tra ${athlete.daysRemaining != null ? athlete.daysRemaining : 0} gg`;
+      } else if (rawStatus === 'Scaduto') {
+        bStatus.textContent = `🔴 Scaduto (${Math.abs(athlete.daysRemaining || 0)} gg fa)`;
+      } else if (rawStatus === 'Mancante') {
+        bStatus.textContent = `⚪ Non consegnato`;
+      } else {
+        bStatus.textContent = `⚪ Non Rinnovato`;
+      }
+
+      document.getElementById('mBadgeCourse').textContent = athlete.course || '-';
+      document.getElementById('mBadgeStato').textContent = athlete.stato || 'Attivo';
+
+      document.getElementById('mRowCourse').textContent = athlete.course || '-';
+      document.getElementById('mRowExpiry').textContent = athlete.expiryDate ? formatDateIT(athlete.expiryDate) : 'Non inserita';
+      const selStato = document.getElementById('mSelectStato');
+      if (selStato) {
+        const isArch = athlete.stato === 'Non Rinnovato' || athlete.stato === 'Svincolato';
+        selStato.value = isArch ? 'Non Rinnovato' : 'Attivo';
+        selStato.disabled = false;
+      }
+      document.getElementById('mRowBirth').textContent = athlete.birthDate ? formatDateIT(athlete.birthDate) : '-';
+
+      const rowPhone = document.getElementById('mRowPhone');
+      if (athlete.phone) {
+        rowPhone.innerHTML = `<a href="tel:${athlete.phone.replace(/\s+/g, '')}" style="color:var(--primary);text-decoration:none;">📞 ${escapeHtml(athlete.phone)}</a>`;
+      } else {
+        rowPhone.textContent = 'Non indicato';
+      }
+
+      document.getElementById('mRowEmail').textContent = athlete.email || 'Non indicata';
+      document.getElementById('mRowNotes').textContent = athlete.notes || '-';
+
+      const btnDrive = document.getElementById('mBtnOpenDrive');
+      if (athlete.fileUrl) {
+        btnDrive.href = athlete.fileUrl;
+        btnDrive.style.display = 'flex';
+      } else {
+        btnDrive.style.display = 'none';
+      }
+
+      const btnSheet = document.getElementById('mBtnOpenSheet');
+      if (athlete.sheetUrl) {
+        btnSheet.href = athlete.sheetUrl;
+      } else {
+        btnSheet.href = 'https://docs.google.com/spreadsheets/d/1amgyrBJ2qpSWidkQ4dFD0lFCRsV1GRA2bA4jNFE5Bxs/edit?usp=drivesdk';
+      }
+
+      const modal = document.getElementById('athleteModalBackdrop');
+      modal.classList.add('active');
+    }
+
+    function closeAthleteModal() {
+      document.getElementById('athleteModalBackdrop').classList.remove('active');
+      appData.currentModalItem = null;
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'athleteModalBackdrop') {
+        closeAthleteModal();
+      }
+    }
+
+    function goToUploadForCurrentModalAthlete() {
+      if (!appData.currentModalItem) return;
+      const a = appData.currentModalItem;
+      closeAthleteModal();
+
+      switchDockTab('tabViewCarica');
+      
+      // Imposta prima il corso
+      document.getElementById('selectUploadCourse').value = a.course;
+      onUploadCourseChanged(a.course);
+
+      // Poi seleziona l'atleta
+      document.getElementById('selectUploadAthlete').value = a.id;
+      if (a.expiryDate) document.getElementById('inputUploadExpiry').value = a.expiryDate;
+      if (a.phone) document.getElementById('inputUploadPhone').value = a.phone;
+      if (a.notes) document.getElementById('inputUploadNotes').value = a.notes;
+
+      showToast(`Pronto a caricare per ${a.fullName}`);
+    }
+
+    function onModalStatoChange() {
+      const a = appData.currentModalItem;
+      const sel = document.getElementById('mSelectStato');
+      if (!a || !sel) return;
+      updateAthleteStatus_(a, sel.value);
+    }
+
+    function updateAthleteStatus_(a, targetStatus) {
+      const sel = document.getElementById('mSelectStato');
+      if (sel) sel.disabled = true;
+
+      const applyLocal = () => {
+        a.stato = targetStatus;
+        if (targetStatus === 'Non Rinnovato') {
+          a.status = 'Archiviato';
+        } else if (a.expiryDate) {
+          a.status = (a.daysRemaining !== null && a.daysRemaining < 0) ? 'Scaduto' : (a.daysRemaining !== null && a.daysRemaining <= 30 ? 'In Scadenza' : 'Regolare');
+        } else {
+          a.status = 'Mancante';
+        }
+        openAthleteModal(a);
+        renderPanoramicaStats();
+        renderAthletesList();
+        renderPresenzeView();
+        showToast(targetStatus === 'Non Rinnovato' ? `${a.fullName} segnata come Non Rinnovato.` : `${a.fullName} impostata su Attivo!`, 'success');
+      };
+
+      if (!isAppsScript) {
+        applyLocal();
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            applyLocal();
+          } else {
+            if (sel) sel.disabled = false;
+            showToast('Errore: ' + (res ? res.error : 'impossibile aggiornare'), 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          if (sel) sel.disabled = false;
+          showToast('Errore di rete: ' + err, 'error');
+        })
+        .setAthleteSubscriptionStatus(a.id, a.fullName, targetStatus);
+    }
+
+    // SUBMIT UPLOAD CERTIFICATO
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSubmitUpload');
+      const btnText = document.getElementById('btnSubmitUploadText');
+      const isNew = document.getElementById('boxNewAthleteField').style.display !== 'none';
+      const newName = document.getElementById('inputNewAthleteName').value.trim();
+      const selectAth = document.getElementById('selectUploadAthlete');
+      const course = document.getElementById('selectUploadCourse').value;
+
+      if (!course) { alert('Seleziona prima il corso!'); return; }
+
+      let fullName = isNew ? newName : (selectAth.options[selectAth.selectedIndex] ? selectAth.options[selectAth.selectedIndex].textContent.split(' (')[0] : '');
+      if (!fullName) { alert('Seleziona o inserisci il nome dell\'atleta!'); return; }
+
+      btn.disabled = true;
+      btnText.textContent = '⏳ Salvataggio su Google Drive in corso...';
+
+      let fileBase64 = null, fileName = null, mimeType = null;
+      if (appData.selectedFile) {
+        try {
+          fileBase64 = await toBase64(appData.selectedFile);
+          fileName = appData.selectedFile.name;
+          mimeType = appData.selectedFile.type;
+        } catch (err) {
+          showToast('Errore lettura file: ' + err, 'error');
+          btn.disabled = false;
+          btnText.textContent = '💾 Carica Foto e Salva su Drive';
+          return;
+        }
+      }
+
+      // Trova se l'atleta esiste già per mantenerne lo stato pregresso (es. In Prova) o default Attivo
+      const existing = appData.athletes.find(a => a.fullName.toLowerCase() === fullName.toLowerCase());
+      const statoValue = existing ? (existing.stato || 'Attivo') : 'Attivo';
+      const certTypeValue = existing ? (existing.certType || 'Non Agonistico') : 'Non Agonistico';
+
+      const payload = {
+        categoryType: 'ATLETI',
+        fullName: fullName,
+        stato: statoValue,
+        stagione: appData.season,
+        course: course,
+        certType: certTypeValue,
+        expiryDate: document.getElementById('inputUploadExpiry').value,
+        phone: document.getElementById('inputUploadPhone').value,
+        notes: document.getElementById('inputUploadNotes').value,
+        fileBase64: fileBase64,
+        fileName: fileName,
+        mimeType: mimeType
+      };
+
+      if (isAppsScript) {
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btnText.textContent = '💾 Carica Foto e Salva su Drive';
+            if (res.success) {
+              showToast('✅ Certificato archiviato con successo su Drive!', 'success');
+              resetUploadForm();
+              refreshData();
+            } else {
+              showToast('Errore: ' + res.error, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btnText.textContent = '💾 Carica Foto e Salva su Drive';
+            showToast('Errore salvataggio: ' + err, 'error');
+          })
+          .saveCertificate(payload);
+      } else {
+        setTimeout(() => {
+          btn.disabled = false;
+          btnText.textContent = '💾 Carica Foto e Salva su Drive';
+          showToast('✅ Certificato salvato con successo (Mock Locale)!', 'success');
+          resetUploadForm();
+          refreshData();
+        }, 500);
+      }
+    }
+
+    function resetUploadForm() {
+      document.getElementById('uploadCertificateForm').reset();
+      document.getElementById('certFileInput').value = '';
+      appData.selectedFile = null;
+      document.getElementById('fileSelectedCard').classList.remove('active');
+      document.getElementById('cameraDropzone').style.display = 'block';
+
+      document.getElementById('boxNewAthleteField').style.display = 'none';
+      document.getElementById('selectUploadAthlete').disabled = true;
+      document.getElementById('selectUploadAthlete').innerHTML = '<option value="" disabled selected>-- Seleziona prima il Corso sopra --</option>';
+      document.getElementById('btnToggleNewAth').textContent = '+ Nuova Atleta';
+    }
+
+    function renderStaffList() {
+      const container = document.getElementById('staffListRows');
+      const q = document.getElementById('searchStaffInput').value.trim().toLowerCase();
+
+      let list = appData.staff.filter(s => {
+        return s.fullName.toLowerCase().includes(q) || (s.role && s.role.toLowerCase().includes(q)) || (s.squad && s.squad.toLowerCase().includes(q));
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-placeholder">Nessun membro dello staff trovato.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach(s => {
+        let tagClass = 'mancante';
+        let tagText = '⚪ Mancante';
+        if (s.status === 'Regolare') { tagClass = 'regolare'; tagText = `🟢 ${s.daysRemaining} gg`; }
+        else if (s.status === 'In Scadenza') { tagClass = 'in-scadenza'; tagText = `🟡 ${s.daysRemaining} gg`; }
+        else if (s.status === 'Scaduto') { tagClass = 'scaduto'; tagText = `🔴 Scaduto`; }
+        else if (s.status === 'Archiviato') { tagClass = 'archiviato'; tagText = '⚪ Archiviato'; }
+
+        const row = document.createElement('div');
+        row.className = 'athlete-row-card';
+        row.innerHTML = `
+          <div class="athlete-main-info">
+            <div class="ath-name">${escapeHtml(s.fullName)}</div>
+            <div class="ath-course" style="color:#1e4d2b;">${escapeHtml(s.role)} (${escapeHtml(s.squad || 'Sancat')})</div>
+            <div class="ath-meta-preview">Scadenza: ${s.expiryDate ? formatDateIT(s.expiryDate) : 'Nessuna data'}</div>
+          </div>
+          <div class="ath-status-col">
+            <span class="status-tag ${tagClass}">${tagText}</span>
+            <span class="chevron-right">›</span>
+          </div>
+        `;
+        row.addEventListener('click', () => {
+          openAthleteModal({
+            fullName: s.fullName,
+            course: `${s.role} (${s.squad || 'Sancat'})`,
+            stato: s.stato || 'Attivo',
+            status: s.status,
+            daysRemaining: s.daysRemaining,
+            expiryDate: s.expiryDate,
+            certType: 'Idoneità / Medico',
+            birthDate: s.birthDate,
+            phone: s.phone,
+            email: s.email,
+            notes: s.notes,
+            fileUrl: s.fileUrl
+          });
+        });
+        container.appendChild(row);
+      });
+    }
+
+    // ===== CALENDARIO PARTITE (TIMELINE CRONISTORIA) =====
+
+    function getPastCutoffDateString(monthsBack) {
+      const now = new Date();
+      now.setDate(now.getDate() - (monthsBack * 31));
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getFutureCutoffDateString(monthsForward) {
+      const now = new Date();
+      now.setDate(now.getDate() + (monthsForward * 31));
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function renderCalendarList(keepScroll = false) {
+      const filter = appData.activeMatchFilter || 'ALL';
+      let matches = appData.matches || [];
+
+      // Ordine cronologico ascendente: dalla prima giocata a settembre alla più lontana futura
+      matches = [...matches].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      // Filtro per squadra / categoria
+      let filtered = matches;
+      if (filter !== 'ALL') {
+        filtered = matches.filter(m => (m.category || '').toLowerCase().includes(filter.toLowerCase()));
+      }
+
+      // Separazione: gare passate vs future
+      const past = filtered.filter(m => m.isPast);
+      const upcoming = filtered.filter(m => !m.isPast);
+
+      // 1. Partite passate caricate progressivamente (1 mese alla volta a ritroso)
+      const monthsLoaded = appData.pastMonthsLoaded || 1;
+      const cutoffDateStr = getPastCutoffDateString(monthsLoaded);
+      const visiblePast = past.filter(m => (m.date || '') >= cutoffDateStr);
+
+      const btnLoadMorePast = document.getElementById('btnLoadMorePast');
+      const seasonStartBadge = document.getElementById('seasonStartBadge');
+      const hasMorePastToLoad = past.length > visiblePast.length;
+
+      if (btnLoadMorePast && seasonStartBadge) {
+        if (hasMorePastToLoad) {
+          btnLoadMorePast.style.display = 'inline-flex';
+          seasonStartBadge.style.display = 'none';
+          btnLoadMorePast.textContent = `⬆️ Carica gare del mese precedente (${past.length - visiblePast.length} altre)`;
+        } else {
+          btnLoadMorePast.style.display = 'none';
+          seasonStartBadge.style.display = past.length > 0 ? 'block' : 'none';
+        }
+      }
+
+      // 2. Prossime gare caricate progressivamente (1 mese alla volta in avanti)
+      const futureMonthsLoaded = appData.futureMonthsLoaded || 1;
+      const futureCutoffStr = getFutureCutoffDateString(futureMonthsLoaded);
+      const visibleUpcoming = upcoming.filter(m => (m.date || '') <= futureCutoffStr);
+
+      const btnLoadMoreFuture = document.getElementById('btnLoadMoreFuture');
+      const seasonEndBadge = document.getElementById('seasonEndBadge');
+      const hasMoreFutureToLoad = upcoming.length > visibleUpcoming.length;
+
+      if (btnLoadMoreFuture && seasonEndBadge) {
+        if (hasMoreFutureToLoad) {
+          btnLoadMoreFuture.style.display = 'inline-flex';
+          seasonEndBadge.style.display = 'none';
+          btnLoadMoreFuture.textContent = `⬇️ Carica gare del mese successivo (${upcoming.length - visibleUpcoming.length} altre)`;
+        } else {
+          btnLoadMoreFuture.style.display = 'none';
+          seasonEndBadge.style.display = upcoming.length > 0 ? 'block' : 'none';
+        }
+      }
+
+      // Renderizza cronistoria passate e prossime gare
+      renderMatchGroup('timelinePastContainer', visiblePast, false, true);
+      renderMatchGroup('timelineUpcomingContainer', visibleUpcoming, false, false);
+
+      // Posizionamento su oggi / prima partita in programma
+      if (!keepScroll) {
+        setTimeout(() => {
+          jumpToTodayMatch(false);
+        }, 80);
+      }
+    }
+
+    function loadMorePastMatches() {
+      const scrollBox = document.getElementById('calendarTimelineScroll');
+      const oldScrollHeight = scrollBox ? scrollBox.scrollHeight : 0;
+      const oldScrollTop = scrollBox ? scrollBox.scrollTop : 0;
+
+      appData.pastMonthsLoaded = (appData.pastMonthsLoaded || 1) + 1;
+      renderCalendarList(true);
+
+      // Mantiene stabile la posizione di visualizzazione dopo l'aggiunta delle gare in alto
+      if (scrollBox) {
+        requestAnimationFrame(() => {
+          const newScrollHeight = scrollBox.scrollHeight;
+          scrollBox.scrollTop = (newScrollHeight - oldScrollHeight) + oldScrollTop;
+        });
+      }
+    }
+
+    function loadMoreFutureMatches() {
+      appData.futureMonthsLoaded = (appData.futureMonthsLoaded || 1) + 1;
+      renderCalendarList(true);
+    }
+
+    function jumpToTodayMatch(smooth = true) {
+      // Riporta la pagina esterna in cima così l'header sticky non copre il contenitore scrollabile
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
+      const scrollBox = document.getElementById('calendarTimelineScroll');
+      const anchor = document.getElementById('timelineTodayAnchor');
+      if (scrollBox && anchor) {
+        const boxRect = scrollBox.getBoundingClientRect();
+        const anchorRect = anchor.getBoundingClientRect();
+        const targetTop = scrollBox.scrollTop + (anchorRect.top - boxRect.top) - 6;
+        scrollBox.scrollTo({
+          top: Math.max(0, targetTop),
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      }
+    }
+
+    function renderMatchGroup(containerId, matches, isThisWeek, isPast) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (matches.length === 0) {
+        const emptyMsg = isPast 
+          ? 'Nessun risultato registrato per il periodo visualizzato.'
+          : 'Nessuna prossima gara in calendario per questo filtro.';
+        container.innerHTML = `<div class="empty-placeholder" style="padding:16px;">${emptyMsg}</div>`;
+        return;
+      }
+      container.innerHTML = '';
+      matches.forEach(m => {
+        const catClass = getCatClass(m.category);
+        const dateLabel = m.date ? formatDateIT(m.date) : '-';
+        const dayLabel  = getDayLabel(m.date);
+        const hasResult = m.result && m.result.trim() !== '';
+        const homeClass = m.homeTeam && m.homeTeam.toUpperCase().includes('SANCAT') ? 'sancat-bold' : '';
+        const awayClass = m.awayTeam && m.awayTeam.toUpperCase().includes('SANCAT') ? 'sancat-bold' : '';
+
+        const card = document.createElement('div');
+        const cardClasses = ['match-card'];
+        if (m.isThisWeek) cardClasses.push('this-week');
+        if (isPast || m.isPast) cardClasses.push('is-past');
+        card.className = cardClasses.join(' ');
+
+        let statusPillHtml = '';
+        if (hasResult) {
+          statusPillHtml = `<div class="match-score-pill">${escapeHtml(m.result)}</div>`;
+        } else if (isPast || m.isPast) {
+          statusPillHtml = `<div class="match-score-pill" style="background:#f1f5f9; color:#475569;">Gara disputata</div>`;
+        }
+
+        const thisWeekTagHtml = m.isThisWeek 
+          ? `<span style="font-size:0.7rem; font-weight:800; color:#4353ff; background:#eef1ff; padding:2px 8px; border-radius:12px;">🔥 Questa settimana</span>`
+          : '';
+
+        const thisWeekTag = m.isThisWeek ? `<span class="match-thisweek-badge" title="Partita di questa settimana">🔥</span>` : '';
+
+        card.innerHTML = `
+          <div class="match-header-row">
+            <div class="match-header-tags">
+              <span class="match-cat-badge ${catClass}">${escapeHtml(m.category)}</span>
+              ${m.giornata ? `<span class="match-day-badge">${escapeHtml(m.giornata)}</span>` : ''}
+              ${thisWeekTag}
+            </div>
+            <span class="match-datetime">📅 ${dayLabel} ${dateLabel}${m.time ? ' · ' + m.time : ''}</span>
+          </div>
+          <div class="match-teams-row">
+            <div class="match-team ${homeClass}">${escapeHtml(m.homeTeam)}</div>
+            <div class="match-vs-divider">🆚</div>
+            <div class="match-team ${awayClass}" style="text-align:right;">${escapeHtml(m.awayTeam)}</div>
+          </div>
+          ${statusPillHtml}
+          <div class="match-footer-row">
+            <span class="match-gym-text">📍 ${escapeHtml(m.gym || '-')}</span>
+            <span class="match-detail-btn">› Dettaglio</span>
+          </div>
+        `;
+        card.addEventListener('click', () => openMatchModal(m));
+        container.appendChild(card);
+      });
+    }
+
+        // ===== ALLENAMENTI DELLA SETTIMANA (100% DINAMICI DA GOOGLE SHEET CORSI_E_ORARI) =====
+
+    function renderTrainingList() {
+      const container = document.getElementById('trainingListContainer');
+      if (!container) return;
+
+      const filter = appData.activeTrainingDayFilter || 'ALL';
+      let list = appData.trainings || [];
+
+      // Mappatura giorni per fallback parsing
+      const dayMap = {
+        'lun': 'Lunedì', 'mar': 'Martedì', 'mer': 'Mercoledì',
+        'gio': 'Giovedì', 'ven': 'Venerdì', 'sab': 'Sabato', 'dom': 'Domenica'
+      };
+
+      // Assicura che ogni record abbia le sessioni correttamente separate
+      list.forEach(t => {
+        if (!t.sessions || !t.sessions.length) {
+          t.sessions = [];
+          t.days = [];
+          const rawSched = t.scheduleRaw || (t.time && t.time.includes(':') ? t.time : '') || (t.coach && t.coach.includes(':') ? t.coach : '');
+          const rawGym = t.gymRaw || t.gym || '';
+          if (rawSched) {
+            const sLines = rawSched.split(/\n|\|/).map(s => s.trim()).filter(Boolean);
+            const gLines = rawGym.split(/\n|\//).map(g => g.trim()).filter(Boolean);
+            sLines.forEach((sLine, sIdx) => {
+              const gLine = sIdx < gLines.length ? gLines[sIdx] : (gLines[0] || '');
+              const parts = sLine.split(':');
+              const dayKey = parts.length > 1 ? parts[0].trim().toLowerCase().substring(0, 3) : '';
+              const dayName = dayMap[dayKey] || (parts.length > 1 ? parts[0].trim() : '');
+              const timePart = parts.length > 1 ? parts.slice(1).join(':').trim() : sLine;
+              if (dayName && t.days.indexOf(dayName) === -1) t.days.push(dayName);
+              t.sessions.push({ day: dayName, time: timePart, gym: gLine });
+            });
+          }
+        }
+      });
+
+      if (filter !== 'ALL') {
+        list = list.filter(t => {
+          if (t.days && t.days.length) {
+            return t.days.some(d => d.toLowerCase().includes(filter.toLowerCase()));
+          }
+          if (t.sessions && t.sessions.length) {
+            return t.sessions.some(s => s.day && s.day.toLowerCase().includes(filter.toLowerCase()));
+          }
+          return (t.day || '').toLowerCase().includes(filter.toLowerCase());
+        });
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-placeholder" style="padding: 36px 16px;">
+            <div style="font-size: 2.2rem; margin-bottom: 10px;">⏱️</div>
+            <div style="font-weight: 800; font-size: 1.05rem; color: #1e293b; margin-bottom: 6px;">Nessun allenamento trovato</div>
+            <div style="font-size: 0.82rem; color: #64748b; line-height: 1.5; max-width: 320px; margin: 0 auto;">
+              Nessun allenamento in programma per il filtro selezionato.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      if (filter !== 'ALL') {
+        const daySlots = [];
+        list.forEach(t => {
+          (t.sessions || []).forEach(s => {
+            if (s.day && s.day.toLowerCase().includes(filter.toLowerCase())) {
+              const mTime = (s.time || '').match(/(\d{1,2})[:.](\d{2})/);
+              const startMins = mTime ? (parseInt(mTime[1], 10) * 60 + parseInt(mTime[2], 10)) : 9999;
+              daySlots.push({
+                team: t.team || '',
+                coach: t.coach || '',
+                time: s.time || '',
+                gym: s.gym || '',
+                startMins: startMins
+              });
+            }
+          });
+        });
+        daySlots.sort((a, b) => a.startMins - b.startMins);
+        html = daySlots.map(slot => `
+          <div class="training-card" style="padding:12px 14px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div style="font-size:0.9rem; font-weight:800; color:#4353ff; white-space:nowrap;">⏱️ ${escapeHtml(slot.time || 'Orario N/D')}</div>
+              <div style="font-size:0.75rem; font-weight:700; color:#475569; text-align:right;">📍 ${escapeHtml(slot.gym || 'Impianto N/D')}</div>
+            </div>
+            <div style="font-size:0.95rem; font-weight:800; color:#0f172a; margin-top:6px;">${escapeHtml(slot.team)}</div>
+            ${slot.coach ? `<div style="font-size:0.75rem; color:#64748b; margin-top:2px;">👤 ${escapeHtml(slot.coach)}</div>` : ''}
+          </div>
+        `).join('');
+        container.innerHTML = html;
+        return;
+      }
+
+      list.forEach(t => {
+        const sessions = t.sessions || [];
+        const sessionsHtml = sessions.map(s => {
+          const isFilterMatch = filter !== 'ALL' && s.day && s.day.toLowerCase().includes(filter.toLowerCase());
+          const itemStyle = isFilterMatch ? 'border-color:#4353ff; background:#eef2ff;' : '';
+          return `
+            <div class="training-session-item" style="${itemStyle}">
+              <div class="session-header-row">
+                ${s.day ? `<span class="session-day-badge">${escapeHtml(s.day)}</span>` : ''}
+                <span class="session-time-text">🕒 ${escapeHtml(s.time || '-')}</span>
+              </div>
+              <div class="session-gym-text">📍 ${escapeHtml(s.gym || 'Impianto da definire')}</div>
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="training-card">
+            <div class="training-header-row">
+              <div class="training-team-title">${escapeHtml(t.team || '-')}</div>
+              ${t.annata ? `<span class="training-annata-badge">${escapeHtml(t.annata)}</span>` : ''}
+            </div>
+            ${t.coach ? `
+              <div class="training-coach-row">
+                <span class="training-coach-label">👤 Staff Tecnico:</span>
+                <span class="training-coach-name">${escapeHtml(t.coach)}</span>
+              </div>
+            ` : ''}
+            <div class="training-sessions-list">
+              ${sessionsHtml}
+            </div>
+            ${t.notes ? `<div class="training-notes-row">ℹ️ ${escapeHtml(t.notes)}</div>` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+function getCatClass(cat) {
+      if (!cat) return '';
+      const c = cat.toLowerCase();
+      if (c.includes('serie d'))  return 'cat-seried';
+      if (c.includes('u16') || c.includes('under 16')) return 'cat-u16-uisp';
+      if (c.includes('uisp'))     return 'cat-uisp';
+      if (c.includes('u15') || c.includes('under 15')) return 'cat-u15';
+      if (c.includes('u14') || c.includes('under 14')) return 'cat-u14';
+      if (c.includes('u13') || c.includes('under 13')) return 'cat-u13';
+      if (c.includes('u12') || c.includes('under 12')) return 'cat-u12';
+      if (c.includes('u19') || c.includes('under 19')) return 'cat-u19';
+      if (c.includes('u17') || c.includes('under 17')) return 'cat-u17';
+      if (c.includes('s3') && c.includes('red'))   return 'cat-s3-red';
+      if (c.includes('s3') && c.includes('green')) return 'cat-s3-green';
+      if (c.includes('s3') && c.includes('white')) return 'cat-s3-white';
+      if (c.includes('s3') || c.includes('minivolley')) return 'cat-s3';
+      return '';
+    }
+
+    function getDayLabel(dateStr) {
+      if (!dateStr) return '';
+      const days = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+      const d = new Date(dateStr);
+      return isNaN(d.getTime()) ? '' : days[d.getDay()];
+    }
+
+    function openMatchModal(match) {
+      if (!match) return;
+      appData.currentMatchModalItem = match;
+
+      document.getElementById('mMatchTitle').textContent = match.competition || match.category || 'Gara';
+
+      const badgeCat = document.getElementById('mMatchBadgeCat');
+      if (badgeCat) { badgeCat.textContent = match.category || '-'; badgeCat.className = 'modal-pill ' + getCatClass(match.category); }
+
+      const badgeStatus = document.getElementById('mMatchBadgeStatus');
+      if (match.status === 'GIOCATA' || match.isPast) {
+        badgeStatus.textContent = '✅ Disputata';
+        badgeStatus.className = 'modal-pill status-regolare';
+      } else if (match.isThisWeek) {
+        badgeStatus.textContent = '🔥 Questa Settimana';
+        badgeStatus.className = 'modal-pill status-in-scadenza';
+      } else {
+        badgeStatus.textContent = '📅 In Programma';
+        badgeStatus.className = 'modal-pill status-mancante';
+      }
+
+      const homeStyle = match.homeTeam && match.homeTeam.toUpperCase().includes('SANCAT') ? 'font-weight:800;color:#1e3a8a;' : '';
+      const awayStyle = match.awayTeam && match.awayTeam.toUpperCase().includes('SANCAT') ? 'font-weight:800;color:#1e3a8a;' : '';
+      document.getElementById('mMatchTeams').innerHTML =
+        `<span style="${homeStyle}">${escapeHtml(match.homeTeam)}</span> <span style="font-size:1.2rem;">🆚</span> <span style="${awayStyle}">${escapeHtml(match.awayTeam)}</span>`;
+
+      const scoreBig = document.getElementById('mMatchScoreBig');
+      if (match.result && match.result.trim()) {
+        scoreBig.textContent = match.result;
+        scoreBig.style.display = 'block';
+      } else {
+        scoreBig.style.display = 'none';
+      }
+
+      const dayLabel  = getDayLabel(match.date);
+      const dateLabel = match.date ? formatDateIT(match.date) : '-';
+      document.getElementById('mMatchDateTime').textContent = `${dayLabel} ${dateLabel}${match.time ? ' · ore ' + match.time : ''}`;
+      const elDay = document.getElementById('mMatchDay');
+      const elRowDay = document.getElementById('mMatchRowDay');
+      if (elDay && elRowDay) {
+        if (match.giornata) {
+          elDay.textContent = match.giornata;
+          elRowDay.style.display = 'flex';
+        } else {
+          elRowDay.style.display = 'none';
+        }
+      }
+
+      document.getElementById('mMatchGirone').textContent   = match.competition || '-';
+      document.getElementById('mMatchGym').textContent      = match.gym || 'Non indicata';
+      document.getElementById('mMatchAddress').textContent  = match.address || '-';
+
+      const rowSets = document.getElementById('mMatchRowSets');
+      if (match.setScores && match.setScores.trim()) {
+        document.getElementById('mMatchSets').textContent = match.setScores;
+        rowSets.style.display = 'flex';
+      } else {
+        rowSets.style.display = 'none';
+      }
+
+      const btnOfficial = document.getElementById('mBtnOpenMatchOfficial');
+      if (match.officialUrl) {
+        btnOfficial.href = match.officialUrl;
+        btnOfficial.style.display = 'flex';
+      } else {
+        btnOfficial.style.display = 'none';
+      }
+
+      document.getElementById('matchModalBackdrop').classList.add('active');
+    }
+
+    function closeMatchModal() {
+      document.getElementById('matchModalBackdrop').classList.remove('active');
+      appData.currentMatchModalItem = null;
+    }
+
+    function handleMatchBackdropClick(e) {
+      if (e.target.id === 'matchModalBackdrop') closeMatchModal();
+    }
+
+    function syncCalendarFromUI() {
+      if (typeof google !== 'undefined' && google.script) {
+        showToast('⏳ Sincronizzazione calendario in corso...', 'info');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) {
+              showToast(`✅ Calendario aggiornato (${res.updatedCount || 0} risultati)`, 'success');
+              refreshData();
+            } else {
+              showToast('Errore sync: ' + (res ? res.error : 'sconosciuto'), 'error');
+            }
+          })
+          .withFailureHandler(err => showToast('Errore: ' + err, 'error'))
+          .syncMatchCalendar();
+      } else {
+        showToast('✅ Sync disponibile solo nella web app pubblicata.', 'info');
+      }
+    }
+
+    // ===== END CALENDARIO =====
+
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.readAsDataURL(file);
+        r.onload = () => resolve(r.result);
+        r.onerror = e => reject(e);
+      });
+    }
+
+    function formatDateIT(s) {
+      const p = s.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s;
+    }
+
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toastBox');
+      t.textContent = msg;
+      t.className = `toast ${type}`;
+      t.style.display = 'flex';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function escapeHtml(t) {
+      if (!t) return '';
+      return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    // ==================== GESTIONE PRESENZE SQUADRE ====================
+    const PRESENZE_CODES = [
+      { code: 'P',  label: 'Presente' },
+      { code: 'A',  label: 'Assente' },
+      { code: 'R',  label: 'Ritardo' },
+      { code: 'PX', label: 'Non conv. ma pres.' },
+      { code: 'NC', label: 'Non convocata' }
+    ];
+
+    let presenzeState = {
+      mode: 'appello',
+      statuses: {},
+      summary: {},
+      totalSessions: 0,
+      dailyTotals: [],
+      dailyMatrix: {},
+      byMonth: {},
+      loading: false
+    };
+
+    function getTodayISO_() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // All'apertura della tab: corso sempre vuoto e data impostata su oggi (modificabile)
+    function initPresenzeTab() {
+      const sel = document.getElementById('presenzeCourseSelect');
+      const dateInput = document.getElementById('presenzeDateInput');
+      if (sel) {
+        sel.innerHTML = '<option value="">-- Seleziona corso --</option>';
+        (appData.courses || []).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+        sel.value = '';
+      }
+      if (dateInput) {
+        dateInput.value = getTodayISO_();
+      }
+      presenzeState.statuses = {};
+      presenzeState.dirty = false;
+      presenzeState.summary = {};
+      presenzeState.totalSessions = 0;
+      presenzeState.dailyTotals = [];
+      presenzeState.dailyMatrix = {};
+      presenzeState.byMonth = {};
+      populatePresenzeMonthFilter_();
+      setPresenzeMode('appello', true);
+      renderPresenzeView();
+    }
+
+    function setPresenzeMode(mode, skipRender = false) {
+      presenzeState.mode = mode;
+      const btnApp = document.getElementById('btnPresenzeModeAppello');
+      const btnRiep = document.getElementById('btnPresenzeModeRiepilogo');
+      const dateInput = document.getElementById('presenzeDateInput');
+      if (btnApp) btnApp.classList.toggle('active', mode === 'appello');
+      if (btnRiep) btnRiep.classList.toggle('active', mode === 'riepilogo');
+      if (dateInput) {
+        const isRiepilogo = (mode === 'riepilogo');
+        dateInput.disabled = isRiepilogo;
+        dateInput.style.opacity = isRiepilogo ? '0.5' : '1';
+        dateInput.style.background = isRiepilogo ? '#e2e8f0' : '#ffffff';
+        dateInput.style.cursor = isRiepilogo ? 'not-allowed' : 'pointer';
+      }
+      if (!skipRender) renderPresenzeView();
+    }
+
+    function getCourseAthletes_(course) {
+      const norm = (course || '').trim().toLowerCase();
+      return (appData.athletes || [])
+        .filter(a => (a.course || '').trim().toLowerCase() === norm && a.stato !== 'Non Rinnovato' && a.stato !== 'Svincolato')
+        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'it'));
+    }
+
+    let presenzeCourseCache = {};
+
+    function onPresenzeFilterChange() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const dateStr = document.getElementById('presenzeDateInput').value;
+      presenzeState.statuses = {};
+      presenzeState.dirty = false;
+
+      if (!course) {
+        renderPresenzeView();
+        return;
+      }
+
+      // Se il corso è già in cache client, cambio data o ritorno sul corso è a 0ms!
+      if (presenzeCourseCache[course]) {
+        const cached = presenzeCourseCache[course];
+        presenzeState.summary = cached.summary || {};
+        presenzeState.totalSessions = cached.totalSessions || 0;
+        presenzeState.dailyTotals = cached.dailyTotals || [];
+        presenzeState.dailyMatrix = cached.dailyMatrix || {};
+        presenzeState.byMonth = cached.byMonth || {};
+        presenzeState.statuses = Object.assign({}, (presenzeState.dailyMatrix[dateStr] || {}));
+        populatePresenzeMonthFilter_();
+        renderPresenzeView();
+        return;
+      }
+
+      // Mostra subito l'elenco atlete senza aspettare la chiamata di rete
+      presenzeState.loading = false;
+      renderPresenzeView();
+
+      if (!isAppsScript) {
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            presenzeCourseCache[course] = res;
+            if (!presenzeState.dirty) {
+              presenzeState.statuses = res.sessionStatuses || {};
+            }
+            presenzeState.summary = res.summary || {};
+            presenzeState.totalSessions = res.totalSessions || 0;
+            presenzeState.dailyTotals = res.dailyTotals || [];
+            presenzeState.dailyMatrix = res.dailyMatrix || {};
+            presenzeState.byMonth = res.byMonth || {};
+            populatePresenzeMonthFilter_();
+            renderPresenzeView();
+          }
+        })
+        .withFailureHandler(err => {
+          showToast('Nota: sincronizzazione storico presenze non disponibile (' + err + ')', 'error');
+        })
+        .getAttendanceForSession(course, dateStr);
+    }
+
+    function setAthleteAttendance(athleteId, code) {
+      presenzeState.dirty = true;
+      const key = String(athleteId);
+      presenzeState.statuses[key] = code;
+
+      // Aggiorna solo la card interessata senza toccare le altre atlete
+      const card = document.querySelector(`.presenze-card[data-athlete-id="${CSS.escape(key)}"]`);
+      if (card) {
+        card.querySelectorAll('.presenze-pill').forEach(btn => {
+          const btnCode = btn.getAttribute('data-code');
+          btn.className = 'presenze-pill' + (btnCode === code ? ` sel-${code}` : '');
+        });
+        const lbl = card.querySelector('.presenze-status-label');
+        const labelObj = PRESENZE_CODES.find(c => c.code === code);
+        if (lbl) lbl.textContent = labelObj ? labelObj.label : '';
+        updatePresenzeLiveCounter_();
+      } else {
+        renderPresenzeAppello_();
+      }
+    }
+
+    function updatePresenzeLiveCounter_() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const counterEl = document.getElementById('presenzeLiveCounter');
+      if (!counterEl || !course) return;
+      const athletes = getCourseAthletes_(course);
+      let pres = 0, ass = 0;
+      athletes.forEach(a => {
+        const curCode = presenzeState.statuses[String(a.id)] || '';
+        if (curCode === 'P' || curCode === 'R' || curCode === 'PX') pres++;
+        if (curCode === 'A') ass++;
+      });
+      counterEl.innerHTML = `<span style="color:#16a34a;">${pres} pres.</span> · <span style="color:#e11d48;">${ass} ass.</span> / ${athletes.length}`;
+    }
+
+    function markAllPresent() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      if (!course) return;
+      presenzeState.dirty = true;
+      getCourseAthletes_(course).forEach(a => {
+        presenzeState.statuses[String(a.id)] = 'P';
+      });
+      renderPresenzeAppello_();
+    }
+
+    function renderPresenzeView() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const emptyEl = document.getElementById('presenzeEmptyState');
+      const appelloEl = document.getElementById('presenzeAppelloBox');
+      const riepilogoEl = document.getElementById('presenzeRiepilogoBox');
+
+      if (!course) {
+        emptyEl.style.display = 'block';
+        appelloEl.style.display = 'none';
+        riepilogoEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      appelloEl.style.display = presenzeState.mode === 'appello' ? 'block' : 'none';
+      riepilogoEl.style.display = presenzeState.mode === 'riepilogo' ? 'block' : 'none';
+
+      if (presenzeState.mode === 'appello') {
+        renderPresenzeAppello_();
+      } else {
+        renderPresenzeRiepilogo_();
+      }
+    }
+
+    function renderPresenzeAppello_() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const container = document.getElementById('presenzeAthleteList');
+      const counterEl = document.getElementById('presenzeLiveCounter');
+      if (!container) return;
+
+      if (presenzeState.loading) {
+        container.innerHTML = '<div class="empty-placeholder">Caricamento elenco presenze...</div>';
+        if (counterEl) counterEl.textContent = '';
+        return;
+      }
+
+      const athletes = getCourseAthletes_(course);
+      if (athletes.length === 0) {
+        container.innerHTML = '<div class="empty-placeholder">Nessuna atleta attiva trovata per questo corso.</div>';
+        if (counterEl) counterEl.textContent = '0 atlete';
+        return;
+      }
+
+      let pres = 0, ass = 0;
+      container.innerHTML = '';
+      const frag = document.createDocumentFragment();
+
+      athletes.forEach(a => {
+        const aKey = String(a.id);
+        const curCode = presenzeState.statuses[aKey] || '';
+        if (curCode === 'P' || curCode === 'R' || curCode === 'PX') pres++;
+        if (curCode === 'A') ass++;
+
+        const labelObj = PRESENZE_CODES.find(c => c.code === curCode);
+        const card = document.createElement('div');
+        card.className = 'presenze-card';
+        card.setAttribute('data-athlete-id', aKey);
+
+        const buttonsHtml = PRESENZE_CODES.map(c => {
+          const cls = curCode === c.code ? `sel-${c.code}` : '';
+          return `<button type="button" data-code="${c.code}" class="presenze-pill ${cls}" title="${c.label}" onclick="setAthleteAttendance('${escapeHtml(aKey)}', '${c.code}')">${c.code}</button>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="presenze-card-head">
+            <span class="presenze-athlete-name">${escapeHtml(a.fullName)}</span>
+            <span class="presenze-status-label">${labelObj ? labelObj.label : 'Da segnare'}</span>
+          </div>
+          <div class="presenze-pills-grid">${buttonsHtml}</div>
+        `;
+        frag.appendChild(card);
+      });
+      container.appendChild(frag);
+
+      if (counterEl) {
+        counterEl.innerHTML = `<span style="color:#16a34a;">${pres} pres.</span> · <span style="color:#e11d48;">${ass} ass.</span> / ${athletes.length}`;
+      }
+    }
+
+    const MONTH_NAMES_IT = {
+      '01': 'Gennaio', '02': 'Febbraio', '03': 'Marzo', '04': 'Aprile',
+      '05': 'Maggio', '06': 'Giugno', '07': 'Luglio', '08': 'Agosto',
+      '09': 'Settembre', '10': 'Ottobre', '11': 'Novembre', '12': 'Dicembre'
+    };
+    const MONTH_SHORT_IT = {
+      '01': 'Gen', '02': 'Feb', '03': 'Mar', '04': 'Apr',
+      '05': 'Mag', '06': 'Giu', '07': 'Lug', '08': 'Ago',
+      '09': 'Set', '10': 'Ott', '11': 'Nov', '12': 'Dic'
+    };
+
+    function populatePresenzeMonthFilter_() {
+      const sel = document.getElementById('presenzeMonthFilter');
+      if (!sel) return;
+      const prev = sel.value || '';
+      const keys = Object.keys(presenzeState.byMonth || {}).sort().reverse();
+      sel.innerHTML = '';
+      if (keys.length === 0) {
+        sel.innerHTML = '<option value="">Nessun mese</option>';
+        return;
+      }
+      keys.forEach(k => {
+        const parts = k.split('-');
+        const label = parts.length === 2 ? `${MONTH_NAMES_IT[parts[1]] || parts[1]} ${parts[0]}` : k;
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+      sel.value = (prev && keys.includes(prev)) ? prev : keys[0];
+    }
+
+    function renderPresenzeRiepilogo_() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const container = document.getElementById('presenzeSummaryContainer');
+      const totSessEl = document.getElementById('presenzeTotalSessions');
+      if (!container) return;
+
+      const totSessions = presenzeState.totalSessions || 0;
+      if (totSessEl) totSessEl.textContent = totSessions;
+
+      if (presenzeState.loading) {
+        container.innerHTML = '<div class="empty-placeholder">Calcolo riepilogo...</div>';
+        return;
+      }
+
+      const athletes = getCourseAthletes_(course);
+      if (athletes.length === 0) {
+        container.innerHTML = '<div class="empty-placeholder">Nessuna atleta attiva per questo corso.</div>';
+        return;
+      }
+
+      // Mesi passati + corrente in ordine cronologico (Ago -> Dic...)
+      const monthKeys = Object.keys(presenzeState.byMonth || {}).sort();
+      const monthHeaders = monthKeys.map(k => {
+        const p = k.split('-');
+        const mName = p.length === 2 ? (MONTH_SHORT_IT[p[1]] || p[1]) : k;
+        const mSess = (presenzeState.byMonth[k] && presenzeState.byMonth[k].totalSessions) || 0;
+        return `<th>${mName}<br><span style="font-weight:600; color:#94a3b8;">(${mSess})</span></th>`;
+      }).join('');
+
+      const rowsHtml = athletes.map(a => {
+        const s = (presenzeState.summary && presenzeState.summary[a.id]) || { present: 0, absent: 0, total: 0 };
+        const pct = totSessions > 0 ? Math.round((s.present / totSessions) * 100) : 0;
+        const pctColor = pct >= 85 ? '#16a34a' : pct >= 70 ? '#d97706' : '#e11d48';
+
+        const monthCols = monthKeys.map(k => {
+          const mSum = presenzeState.byMonth[k] && presenzeState.byMonth[k].summary && presenzeState.byMonth[k].summary[a.id];
+          const pVal = mSum ? mSum.present : 0;
+          return `<td style="color:#334155;">${pVal}</td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="presenze-sticky-col" style="color:#0f172a;">${escapeHtml(a.fullName)}</td>
+            <td style="color:#16a34a; font-weight:800;">${s.present}</td>
+            <td style="color:#e11d48;">${s.absent}</td>
+            <td style="color:${pctColor}; font-weight:800;">${totSessions > 0 ? pct + '%' : '-'}</td>
+            ${monthCols}
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="presenze-table-scroll">
+          <table class="presenze-matrix-table js-presenze-sticky-table">
+            <thead>
+              <tr>
+                <th class="presenze-sticky-col">Atleta</th>
+                <th style="color:#16a34a;">P</th>
+                <th style="color:#e11d48;">A</th>
+                <th>%</th>
+                ${monthHeaders}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      renderPresenzeMonthlyDaily_();
+      updatePresenzeStickyHeaders_();
+    }
+
+    function renderPresenzeMonthlyDaily_() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const container = document.getElementById('presenzeMonthlyDailyContainer');
+      const monthSel = document.getElementById('presenzeMonthFilter');
+      if (!container) return;
+
+      const selectedMonth = monthSel ? monthSel.value : '';
+      if (!selectedMonth) {
+        container.innerHTML = '<div class="empty-placeholder">Nessuna presenza registrata nei mesi passati o corrente.</div>';
+        return;
+      }
+
+      const athletes = getCourseAthletes_(course);
+      const matrix = presenzeState.dailyMatrix || {};
+      const dayDates = Object.keys(matrix).filter(d => d.startsWith(selectedMonth)).sort();
+
+      if (dayDates.length === 0) {
+        container.innerHTML = '<div class="empty-placeholder">Nessun allenamento registrato in questo mese.</div>';
+        return;
+      }
+
+      const dayHeaders = dayDates.map(d => {
+        const dayNum = d.split('-')[2] || d;
+        return `<th>${dayNum}</th>`;
+      }).join('');
+
+      const rowsHtml = athletes.map(a => {
+        const cells = dayDates.map(d => {
+          const st = (matrix[d] && matrix[d][a.id]) || '';
+          if (!st) return '<td style="color:#cbd5e1;">-</td>';
+          return `<td><span class="p-badge p-badge-${st}">${st}</span></td>`;
+        }).join('');
+        return `
+          <tr>
+            <td class="presenze-sticky-col" style="color:#0f172a;">${escapeHtml(a.fullName)}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      // Righe totali giornalieri in fondo alla tabella (Presenti e Assenti per ogni allenamento)
+      const presentRowCells = dayDates.map(d => {
+        let cnt = 0;
+        const dayObj = matrix[d] || {};
+        athletes.forEach(a => { if (dayObj[a.id] === 'P') cnt++; });
+        return `<td style="color:#16a34a;">${cnt}</td>`;
+      }).join('');
+
+      const absentRowCells = dayDates.map(d => {
+        let cnt = 0;
+        const dayObj = matrix[d] || {};
+        athletes.forEach(a => { if (dayObj[a.id] === 'A') cnt++; });
+        return `<td style="color:#e11d48;">${cnt}</td>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="presenze-table-scroll">
+          <table class="presenze-matrix-table js-presenze-sticky-table">
+            <thead>
+              <tr>
+                <th class="presenze-sticky-col">Atleta</th>
+                ${dayHeaders}
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="totals-row">
+                <td class="presenze-sticky-col" style="color:#16a34a;">Presenti (P)</td>
+                ${presentRowCells}
+              </tr>
+              <tr class="totals-row">
+                <td class="presenze-sticky-col" style="color:#e11d48;">Assenti (A)</td>
+                ${absentRowCells}
+              </tr>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+      updatePresenzeStickyHeaders_();
+    }
+
+    function updatePresenzeStickyHeaders_() {
+      const riepilogoBox = document.getElementById('presenzeRiepilogoBox');
+      if (!riepilogoBox || riepilogoBox.style.display === 'none') return;
+      const headerEl = document.querySelector('#tabViewPresenze .calendar-sticky-header');
+      const topLine = headerEl ? headerEl.getBoundingClientRect().bottom : 56;
+
+      document.querySelectorAll('.js-presenze-sticky-table').forEach(tbl => {
+        const thead = tbl.querySelector('thead');
+        if (!thead) return;
+        const tRect = tbl.getBoundingClientRect();
+        const hHeight = thead.offsetHeight;
+        if (tRect.top < topLine && tRect.bottom > topLine + hHeight) {
+          const offset = Math.min(topLine - tRect.top, tRect.height - hHeight);
+          thead.style.transform = `translateY(${Math.max(0, offset)}px)`;
+        } else {
+          thead.style.transform = 'translateY(0px)';
+        }
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      requestAnimationFrame(updatePresenzeStickyHeaders_);
+    }, { passive: true });
+
+    function savePresenzeToSheet() {
+      const course = document.getElementById('presenzeCourseSelect').value;
+      const dateStr = document.getElementById('presenzeDateInput').value;
+      if (!course || !dateStr) {
+        showToast('Seleziona corso e data prima di salvare.', 'error');
+        return;
+      }
+
+      const athletes = getCourseAthletes_(course);
+      const records = athletes
+        .filter(a => presenzeState.statuses[a.id])
+        .map(a => ({
+          athleteId: a.id,
+          fullName: a.fullName,
+          status: presenzeState.statuses[a.id]
+        }));
+
+      if (records.length === 0) {
+        showToast('Segna almeno un’atleta prima di salvare.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnSavePresenze');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Salvataggio in corso...';
+      }
+
+      if (!isAppsScript) {
+        setTimeout(() => {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 Salva Presenze su Google Sheet'; }
+          showToast(`Presenze salvate (${records.length} atlete)!`, 'success');
+        }, 400);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 Salva Presenze su Google Sheet'; }
+          if (res && res.success) {
+            showToast(res.message || 'Presenze salvate!', 'success');
+            delete presenzeCourseCache[course];
+            onPresenzeFilterChange(); // Ricarica riepilogo aggiornato
+          } else {
+            showToast('Errore salvataggio: ' + (res ? res.error : ''), 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 Salva Presenze su Google Sheet'; }
+          showToast('Errore di rete: ' + err, 'error');
+        })
+        .saveAttendanceBatch({ course: course, date: dateStr, records: records });
+    }
+
+    // ==================== GESTIONE DOCUMENTI SOCIETARI ====================
+    let documentsListCache = null;
+
+    function loadDocumentsList() {
+      const container = document.getElementById('documentsListContainer');
+      if (documentsListCache) {
+        renderDocumentsList(documentsListCache);
+        return;
+      }
+      if (container) container.innerHTML = '<div class="empty-placeholder">Caricamento documenti...</div>';
+      if (!isAppsScript) {
+        renderDocumentsList([]);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            documentsListCache = res.documents || [];
+            renderDocumentsList(documentsListCache);
+          } else {
+            if (container) container.innerHTML = '<div class="empty-placeholder">Errore caricamento documenti.</div>';
+          }
+        })
+        .withFailureHandler(err => {
+          if (container) container.innerHTML = '<div class="empty-placeholder">Errore di rete: ' + escapeHtml(String(err)) + '</div>';
+        })
+        .getDocumentsList();
+    }
+
+    function renderDocumentsList(docs) {
+      const container = document.getElementById('documentsListContainer');
+      if (!container) return;
+      if (!docs || docs.length === 0) {
+        container.innerHTML = '<div class="empty-placeholder">Nessun documento presente nella cartella Drive "Documenti Societari".</div>';
+        return;
+      }
+
+      const sections = [
+        { title: '🏟️ Omologhe Campi', match: n => n.includes('omolog'), items: [] },
+        { title: '📋 Moduli ATL / Tesseramento', match: n => n.includes('atl') || n.includes('tesserament'), items: [] },
+        { title: '🏥 Certificati Medici', match: n => n.includes('certificat') || n.includes('medic') || n.includes('visita'), items: [] },
+        { title: '📁 Altri Documenti', match: () => true, items: [] }
+      ];
+
+      docs.forEach(d => {
+        const lower = (d.fileName || '').toLowerCase();
+        const sec = sections.find(s => s.match(lower));
+        if (sec) sec.items.push(d);
+      });
+
+      const renderCard = d => `
+        <div style="background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-size:0.86rem; font-weight:800; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${escapeHtml(d.fileName)}</div>
+            <div style="font-size:0.72rem; color:#64748b; margin-top:2px;">Aggiornato il ${escapeHtml(d.updatedAt)} · ${d.sizeKb || 1} KB</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <a href="${escapeHtml(d.downloadUrl || d.fileUrl)}" target="_blank" style="background:#eef2ff; color:var(--primary); text-decoration:none; padding:8px 12px; border-radius:10px; font-size:0.76rem; font-weight:800;">⬇️ Scarica</a>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = sections
+        .filter(s => s.items.length > 0)
+        .map(s => `
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.8rem; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.4px; margin:0 0 8px 2px;">${s.title} (${s.items.length})</div>
+            ${s.items.map(renderCard).join('')}
+          </div>
+        `).join('');
+    }
+  </script>
+</body>
+</html>
