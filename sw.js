@@ -1,8 +1,9 @@
-const CACHE_NAME = 'sancat-pwa-v1';
+const CACHE_NAME = 'sancat-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo-sancat.png',
   './icon-192.png',
   './icon-512.png'
 ];
