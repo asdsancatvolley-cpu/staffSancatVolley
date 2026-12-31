@@ -1440,7 +1440,7 @@
 
       <!-- KPI HERO GRID 2x2 -->
       <div class="kpi-grid">
-        <div class="kpi-card highlight">
+        <div class="kpi-card highlight" style="cursor:pointer;" onclick="openAthletesFromKpi('ONLY_ACTIVE')" title="Vai a tutte le atlete attive">
           <div class="kpi-header">
             <span class="kpi-title">Atlete attive</span>
             <span class="kpi-icon-badge">🏐</span>
@@ -1449,7 +1449,7 @@
           <div class="kpi-sub">Iscritte nella stagione corrente</div>
         </div>
 
-        <div class="kpi-card">
+        <div class="kpi-card" style="cursor:pointer;" onclick="openAthletesFromKpi('Regolare')" title="Filtra certificati regolari">
           <div class="kpi-header">
             <span class="kpi-title">Certificati regolari</span>
             <span class="kpi-icon-badge" style="background:#dcfce7; color:#16a34a;">🟢</span>
@@ -1458,7 +1458,7 @@
           <div class="kpi-sub">In regola per allenamenti e gare</div>
         </div>
 
-        <div class="kpi-card">
+        <div class="kpi-card" style="cursor:pointer;" onclick="openAthletesFromKpi('In Scadenza')" title="Filtra certificati in scadenza">
           <div class="kpi-header">
             <span class="kpi-title">In scadenza (≤ 30 gg)</span>
             <span class="kpi-icon-badge" style="background:#fef3c7; color:#f59e0b;">🟡</span>
@@ -1467,7 +1467,7 @@
           <div class="kpi-sub">Da rinnovare entro il mese</div>
         </div>
 
-        <div class="kpi-card">
+        <div class="kpi-card" style="cursor:pointer;" onclick="openAthletesFromKpi('Scaduto')" title="Filtra certificati scaduti o mancanti">
           <div class="kpi-header">
             <span class="kpi-title">Scaduti o Mancanti</span>
             <span class="kpi-icon-badge" style="background:#fee2e2; color:#ef4444;">🔴</span>
@@ -1518,10 +1518,11 @@
 
       <!-- FILTRI STATO A BOTTONI MULTI-RIGA WRAP -->
       <div class="filter-buttons-wrap">
-        <button type="button" class="btn-filter-chip active" data-status="ONLY_ACTIVE">🟢 Solo Attive</button>
-        <button type="button" class="btn-filter-chip" data-status="URGENZE">⚠️ Urgenze</button>
+        <button type="button" class="btn-filter-chip active" data-status="ONLY_ACTIVE">🏐 Tutte Attive</button>
+        <button type="button" class="btn-filter-chip" data-status="Regolare">🟢 Regolari</button>
         <button type="button" class="btn-filter-chip" data-status="In Scadenza">🟡 In Scadenza</button>
-        <button type="button" class="btn-filter-chip" data-status="Scaduto">🔴 Scadute</button>
+        <button type="button" class="btn-filter-chip" data-status="Scaduto">🔴 Scadute / Mancanti</button>
+        <button type="button" class="btn-filter-chip" data-status="URGENZE">⚠️ Urgenze</button>
         <button type="button" class="btn-filter-chip" data-status="ALL">Tutte (Incluso Storico)</button>
       </div>
 
@@ -2630,6 +2631,19 @@
       selAth.disabled = false;
     }
 
+    function openAthletesFromKpi(statusFilter) {
+      activeStatusFilter = statusFilter || 'ONLY_ACTIVE';
+      activeCourseFilter = 'ALL';
+      const courseSelect = document.getElementById('filterCourseSelect');
+      if (courseSelect) courseSelect.value = 'ALL';
+      const searchInput = document.getElementById('searchAthleteInput');
+      if (searchInput) searchInput.value = '';
+      document.querySelectorAll('#tabViewAtlete .btn-filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-status') === activeStatusFilter);
+      });
+      switchDockTab('tabViewAtlete');
+    }
+
     function renderAthletesList() {
       const container = document.getElementById('athletesListRows');
       const q = document.getElementById('searchAthleteInput').value.trim().toLowerCase();
@@ -2640,14 +2654,17 @@
 
         if (activeCourseFilter !== 'ALL' && a.course !== activeCourseFilter) return false;
 
+        const isActive = a.stato === 'Attivo' || a.stato === 'In Prova';
         if (activeStatusFilter === 'ONLY_ACTIVE') {
-          return a.stato === 'Attivo' || a.stato === 'In Prova';
+          return isActive;
+        } else if (activeStatusFilter === 'Regolare') {
+          return isActive && a.status === 'Regolare';
         } else if (activeStatusFilter === 'URGENZE') {
-          return (a.stato === 'Attivo' || a.stato === 'In Prova') && (a.status === 'Scaduto' || a.status === 'In Scadenza' || a.status === 'Mancante');
+          return isActive && (a.status === 'Scaduto' || a.status === 'In Scadenza' || a.status === 'Mancante');
         } else if (activeStatusFilter === 'In Scadenza') {
-          return a.status === 'In Scadenza';
+          return isActive && a.status === 'In Scadenza';
         } else if (activeStatusFilter === 'Scaduto') {
-          return a.status === 'Scaduto';
+          return isActive && (a.status === 'Scaduto' || a.status === 'Mancante');
         }
         return true;
       });
@@ -2743,10 +2760,14 @@
       }
 
       const btnSheet = document.getElementById('mBtnOpenSheet');
-      if (athlete.sheetUrl) {
+      const sheetBase = 'https://docs.google.com/spreadsheets/d/1amgyrBJ2qpSWidkQ4dFD0lFCRsV1GRA2bA4jNFE5Bxs/edit';
+      const atletiGid = '1646363467';
+      if (athlete.rowIndex) {
+        btnSheet.href = `${sheetBase}#gid=${atletiGid}&range=A${athlete.rowIndex}`;
+      } else if (athlete.sheetUrl) {
         btnSheet.href = athlete.sheetUrl;
       } else {
-        btnSheet.href = 'https://docs.google.com/spreadsheets/d/1amgyrBJ2qpSWidkQ4dFD0lFCRsV1GRA2bA4jNFE5Bxs/edit?usp=drivesdk';
+        btnSheet.href = `${sheetBase}#gid=${atletiGid}`;
       }
 
       const modal = document.getElementById('athleteModalBackdrop');
