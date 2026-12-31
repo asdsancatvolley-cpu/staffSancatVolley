@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sancat-pwa-v2';
+const CACHE_NAME = 'sancat-pwa-v3';
 const ASSETS = [
   './',
   './index.html',

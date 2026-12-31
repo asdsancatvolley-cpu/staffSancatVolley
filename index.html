@@ -64,16 +64,15 @@
     }
 
     .brand-group { display: flex; align-items: center; gap: 10px; }
-    .brand-logo-icon {
-      width: 32px; height: 32px;
-      background: linear-gradient(135deg, #004488 0%, #4353ff 100%);
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: 800; font-size: 16px;
+    .brand-logo-img {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      display: block;
     }
     .brand-name { font-size: 1.15rem; font-weight: 800; color: #111827; }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; position: relative; }
     .status-pill {
       background: #f0f3ff; color: var(--primary);
       font-size: 0.72rem; font-weight: 700;
@@ -81,10 +80,39 @@
       display: flex; align-items: center; gap: 6px;
     }
     .status-dot { width: 7px; height: 7px; background: var(--primary); border-radius: 50%; }
+    .user-chip-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: #f8faff; border: 1px solid #dbe4ff;
+      border-radius: 999px; padding: 3px 10px 3px 3px;
+      cursor: pointer; color: #111827; font-family: inherit;
+    }
     .user-avatar {
-      width: 32px; height: 32px; background: #f1f3f9;
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #004488 0%, #4353ff 100%);
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.8rem; color: #4b5563;
+      font-weight: 800; font-size: 0.8rem; color: #ffffff; flex-shrink: 0;
+    }
+    .user-short-name {
+      font-size: 0.78rem; font-weight: 700; color: #1e293b;
+      max-width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .user-profile-menu {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      width: 250px; background: #ffffff; border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
+      padding: 14px; z-index: 999; text-align: left;
+    }
+    .user-profile-menu.open { display: block; }
+    .user-profile-name { font-size: 0.92rem; font-weight: 800; color: #111827; }
+    .user-profile-email { font-size: 0.75rem; color: #6b7280; word-break: break-all; margin-top: 2px; }
+    .user-profile-role {
+      display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 8px;
+      background: #eef1ff; color: var(--primary); font-size: 0.72rem; font-weight: 700;
+    }
+    .user-logout-btn {
+      margin-top: 12px; width: 100%; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
     }
 
     /* MAIN CONTAINER */
@@ -1275,7 +1303,7 @@
   <!-- TOP HEADER BAR -->
   <header class="top-header">
     <div class="brand-group">
-      <div class="brand-logo-icon">S</div>
+      <img src="logo-sancat.png" alt="Sancat Volley" class="brand-logo-img">
       <div class="brand-name">Sancat</div>
     </div>
     <div class="header-actions">
@@ -1283,7 +1311,16 @@
         <span class="status-dot"></span>
         <span>GESTIONALE</span>
       </div>
-      <div class="user-avatar" title="Staff Sancat">S</div>
+      <button type="button" class="user-chip-btn" id="userChipBtn" onclick="toggleUserProfileMenu(event)" title="Account connesso">
+        <span class="user-avatar" id="headerUserInitial">S</span>
+        <span class="user-short-name" id="headerUserShortName">Staff</span>
+      </button>
+      <div class="user-profile-menu" id="userProfileMenu">
+        <div class="user-profile-name" id="profileFullName">Staff Sancat</div>
+        <div class="user-profile-email" id="profileEmail"></div>
+        <div class="user-profile-role" id="profileRoleBadge" style="display:none;"></div>
+        <button type="button" class="user-logout-btn" onclick="pwaLogout()">Esci / Cambia account</button>
+      </div>
     </div>
   </header>
 
@@ -1902,13 +1939,21 @@
 
     const _nativeAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
 
+    function decodeJwtPayload_(tok) {
+      if (!tok) return null;
+      const parts = tok.split('.');
+      if (parts.length !== 3) return null;
+      const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    }
+
     function getStoredGoogleToken_() {
       try {
         const tok = localStorage.getItem('sancat_google_id_token') || '';
-        if (!tok) return '';
-        const parts = tok.split('.');
-        if (parts.length !== 3) return '';
-        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+        const payload = decodeJwtPayload_(tok);
+        if (!payload) return '';
         if (payload.exp && Date.now() / 1000 > payload.exp - 60) {
           localStorage.removeItem('sancat_google_id_token');
           return '';
@@ -1918,6 +1963,59 @@
         return '';
       }
     }
+
+    function updateLoggedUserHeader_() {
+      try {
+        const tok = getStoredGoogleToken_();
+        const payload = decodeJwtPayload_(tok);
+        if (!payload) return;
+        const email = (payload.email || '').trim().toLowerCase();
+        const staffMatch = (appData && Array.isArray(appData.staff))
+          ? appData.staff.find(s => (s.email || '').trim().toLowerCase() === email)
+          : null;
+        const fullName = (staffMatch && staffMatch.fullName) || payload.name || email.split('@')[0] || 'Staff';
+        const shortName = payload.given_name || fullName.split(/\s+/)[0] || 'Staff';
+        const initial = (shortName.charAt(0) || fullName.charAt(0) || 'S').toUpperCase();
+
+        const initEl = document.getElementById('headerUserInitial');
+        const shortEl = document.getElementById('headerUserShortName');
+        const fullEl = document.getElementById('profileFullName');
+        const emailEl = document.getElementById('profileEmail');
+        const roleEl = document.getElementById('profileRoleBadge');
+        const chipEl = document.getElementById('userChipBtn');
+
+        if (initEl) initEl.textContent = initial;
+        if (shortEl) shortEl.textContent = shortName;
+        if (fullEl) fullEl.textContent = fullName;
+        if (emailEl) emailEl.textContent = email;
+        if (chipEl) chipEl.title = `${fullName} (${email})`;
+        if (roleEl) {
+          const roleText = staffMatch && staffMatch.role
+            ? (staffMatch.squad ? `${staffMatch.role} · ${staffMatch.squad}` : staffMatch.role)
+            : '';
+          if (roleText) {
+            roleEl.textContent = roleText;
+            roleEl.style.display = 'inline-block';
+          } else {
+            roleEl.style.display = 'none';
+          }
+        }
+      } catch (e) {}
+    }
+
+    function toggleUserProfileMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('userProfileMenu');
+      if (menu) menu.classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('userProfileMenu');
+      const btn = document.getElementById('userChipBtn');
+      if (menu && menu.classList.contains('open') && btn && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove('open');
+      }
+    });
 
     function pwaLogout() {
       localStorage.removeItem('sancat_google_id_token');
@@ -2000,6 +2098,7 @@
         return;
       }
       if (getStoredGoogleToken_()) {
+        updateLoggedUserHeader_();
         onSignedIn();
         return;
       }
@@ -2021,6 +2120,7 @@
                 const errBox = document.getElementById('pwaAuthError');
                 if (errBox) errBox.style.display = 'none';
                 if (overlay) overlay.style.display = 'none';
+                updateLoggedUserHeader_();
                 onSignedIn();
               }
             }
@@ -2350,6 +2450,7 @@
       appData.athletes = res.athletes || [];
       appData.staff = res.staff || [];
       appData.matches = res.matches || [];
+      updateLoggedUserHeader_();
 
       // Calcola isPast e isThisWeek lato frontend per ogni partita
       const _today = new Date(); _today.setHours(0,0,0,0);
