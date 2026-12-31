@@ -2030,12 +2030,50 @@
       const overlay = document.getElementById('pwaAuthOverlay');
       const errBox = document.getElementById('pwaAuthError');
       const switchBtn = document.getElementById('pwaSwitchAccountBtn');
+      const subtitle = document.getElementById('pwaAuthSubtitle');
+      const btnWrap = document.getElementById('googleSignInBtn');
       if (overlay) overlay.style.display = 'flex';
+      if (subtitle) subtitle.textContent = 'Accesso consentito solo alle email Google autorizzate nello Staff attivo.';
+      if (btnWrap) btnWrap.style.display = 'none';
       if (errBox) {
         errBox.textContent = msg;
         errBox.style.display = 'block';
       }
       if (switchBtn) switchBtn.style.display = 'block';
+    }
+
+    function verifyPwaAuthAndStart_(onSignedIn) {
+      const overlay = document.getElementById('pwaAuthOverlay');
+      const subtitle = document.getElementById('pwaAuthSubtitle');
+      const errBox = document.getElementById('pwaAuthError');
+      const btnWrap = document.getElementById('googleSignInBtn');
+      const switchBtn = document.getElementById('pwaSwitchAccountBtn');
+
+      if (overlay) overlay.style.display = 'flex';
+      if (errBox) errBox.style.display = 'none';
+      if (switchBtn) switchBtn.style.display = 'none';
+      if (btnWrap) btnWrap.style.display = 'none';
+      if (subtitle) subtitle.textContent = 'Verifica autorizzazione in corso...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            window._pwaVerifiedData = res;
+            if (overlay) overlay.style.display = 'none';
+            updateLoggedUserHeader_();
+            onSignedIn();
+          } else {
+            localStorage.removeItem('sancat_google_id_token');
+            localStorage.removeItem('sancat_portal_cache_v1');
+            showPwaAuthError((res && res.error) ? res.error : 'Email Google non autorizzata ad accedere al gestionale.');
+          }
+        })
+        .withFailureHandler(err => {
+          localStorage.removeItem('sancat_google_id_token');
+          localStorage.removeItem('sancat_portal_cache_v1');
+          showPwaAuthError(typeof err === 'string' ? err : 'Errore di connessione durante la verifica accesso.');
+        })
+        .getPortalData(false);
     }
 
     function createPwaRunner_(successCb, failureCb) {
@@ -2068,6 +2106,8 @@
             .then(r => r.json())
             .then(data => {
               if (data && data.unauthorized) {
+                localStorage.removeItem('sancat_google_id_token');
+                localStorage.removeItem('sancat_portal_cache_v1');
                 showPwaAuthError(data.error || 'Account Google non autorizzato.');
                 if (failureCb) failureCb(data.error || 'Non autorizzato');
                 return;
@@ -2098,8 +2138,7 @@
         return;
       }
       if (getStoredGoogleToken_()) {
-        updateLoggedUserHeader_();
-        onSignedIn();
+        verifyPwaAuthAndStart_(onSignedIn);
         return;
       }
       const overlay = document.getElementById('pwaAuthOverlay');
@@ -2117,11 +2156,7 @@
             callback: (resp) => {
               if (resp && resp.credential) {
                 localStorage.setItem('sancat_google_id_token', resp.credential);
-                const errBox = document.getElementById('pwaAuthError');
-                if (errBox) errBox.style.display = 'none';
-                if (overlay) overlay.style.display = 'none';
-                updateLoggedUserHeader_();
-                onSignedIn();
+                verifyPwaAuthAndStart_(onSignedIn);
               }
             }
           });
@@ -2141,14 +2176,16 @@
     // INIZIALIZZAZIONE (USA I DATI PRECARICATI DAL SERVER SE DISPONIBILI)
     function initApp() {
       setupEvents();
-      let preloaded = null;
-      try {
-        const el = document.getElementById('preloadedPortalData');
-        if (el && el.textContent && el.textContent.trim().startsWith('{')) {
-          preloaded = JSON.parse(el.textContent);
+      let preloaded = window._pwaVerifiedData || null;
+      if (!preloaded) {
+        try {
+          const el = document.getElementById('preloadedPortalData');
+          if (el && el.textContent && el.textContent.trim().startsWith('{')) {
+            preloaded = JSON.parse(el.textContent);
+          }
+        } catch (e) {
+          preloaded = null;
         }
-      } catch (e) {
-        preloaded = null;
       }
 
       if (preloaded && preloaded.success) {
